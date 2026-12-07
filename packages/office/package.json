@@ -2,7 +2,7 @@
   "name": "@kibo/office",
   "version": "0.1.0",
   "private": true,
-  "description": "Word to PDF for Kibo, with LibreOffice.",
+  "description": "Word and PowerPoint to PDF for Kibo, with LibreOffice.",
   "license": "MIT",
   "type": "module",
   "exports": {

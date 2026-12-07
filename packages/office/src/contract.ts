@@ -4,7 +4,8 @@ import { z } from 'zod';
 /** The kind the main process passes to the task runner, and the key of the handler in the worker. */
 export const OFFICE_CONVERT_KIND = 'office.convert';
 
-export const WORD_EXTENSIONS = ['.doc', '.docx'] as const;
+/** Word and PowerPoint, the formats that can be converted; the UI offers them in its file dialog. */
+export const OFFICE_EXTENSIONS = ['.doc', '.docx', '.ppt', '.pptx'] as const;
 
 /** What the renderer may ask for. */
 export const convertToPdfInputSchema = z.object({

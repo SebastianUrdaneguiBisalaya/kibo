@@ -47,7 +47,7 @@ export const CHANNELS = {
 		compress: channel('image:compress', compressImagesInputSchema, z.object({ taskId: z.string() })),
 	},
 	office: {
-		/** Starts converting the picked Word documents to PDF; needs the `libreoffice` component. Progress arrives as task events. */
+		/** Starts converting the picked Word documents and PowerPoint presentations to PDF; needs the `libreoffice` component. Progress arrives as task events. */
 		convert: channel('office:convert', convertToPdfInputSchema, z.object({ taskId: z.string() })),
 	},
 	pdf: {
