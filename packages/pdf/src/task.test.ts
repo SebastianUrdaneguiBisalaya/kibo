@@ -89,6 +89,15 @@ describe('compressPdfsTask', () => {
 		const two = await run([good]);
 		expect(two.ok && two.value.outputs).toEqual([path.join(dir, 'good-compressed-1.pdf')]);
 	});
+
+	test('a single PDF that cannot get smaller is not a failure: nothing is saved and pdf.notSmaller is reported', async () => {
+		const text = await writeTestPdf(path.join(dir, 'text.pdf'), [100]);
+		const result = await run([text]);
+		expect(result.ok).toBe(true);
+		if (!result.ok) return;
+		expect(result.value.outputs).toEqual([]);
+		expect(result.value.issues.map(issue => [issue.key, issue.field])).toEqual([['pdf.notSmaller', text]]);
+	});
 });
 
 describe('compressPdfsInputSchema', () => {
