@@ -32,7 +32,7 @@ export const CHANNELS = {
 		pickFolder: channel('files:pick-folder', z.null(), z.object({ path: z.string().nullable() })),
 	},
 	image: {
-		/** Starts compressing PNG, JPG and WebP files picked with the file dialog; progress arrives as task events. */
+		/** Starts compressing PNG, JPG, WebP, AVIF and GIF files picked with the file dialog; progress arrives as task events. */
 		compress: channel('image:compress', compressImagesInputSchema, z.object({ taskId: z.string() })),
 	},
 	settings: {
