@@ -1,7 +1,9 @@
 import type { MessageKey } from '@kibo/i18n';
+import { CONVERT_CHOICES, type ConvertChoice } from '@kibo/image/contract';
 import { PAGE_IMAGE_FORMATS, PAGE_IMAGE_RESOLUTIONS, type PageImageFormat, type PageImageResolution } from '@kibo/pdf/contract';
 import { Button } from '@kibo/ui/components/button';
 import { FieldError } from '@kibo/ui/components/field';
+import { Input } from '@kibo/ui/components/input';
 import { useEffect, useRef, useState } from 'react';
 import { ChoiceField } from '../../shared/components/choice-field';
 import { useStartTask } from '../../shared/hooks/use-start-task';
@@ -17,6 +19,7 @@ import { type OptionsTool, START_TASK } from './start-task';
 const LABELS: Record<OptionsTool, MessageKey> = {
 	compressImages: 'tools.compressImages',
 	compressPdf: 'tools.compressPdf',
+	convertImages: 'tools.convertImages',
 	pdfToImages: 'tools.pdfToImages',
 	powerpoint: 'tools.powerpoint',
 	word: 'tools.word',
@@ -25,6 +28,7 @@ const LABELS: Record<OptionsTool, MessageKey> = {
 const ACTIONS: Record<OptionsTool, MessageKey> = {
 	compressImages: 'options.compress',
 	compressPdf: 'options.compress',
+	convertImages: 'options.apply',
 	pdfToImages: 'options.export',
 	powerpoint: 'options.convert',
 	word: 'options.convert',
@@ -38,6 +42,11 @@ export const ToolOptions = ({ tool }: { tool: OptionsTool }) => {
 	const [quality, setQuality] = useState(75);
 	const [format, setFormat] = useState<PageImageFormat>('jpg');
 	const [resolution, setResolution] = useState<PageImageResolution>('medium');
+	const [imageFormat, setImageFormat] = useState<ConvertChoice>('original');
+	const [side, setSide] = useState('');
+	const maxSide = side === '' ? null : Math.min(Number(side), 20_000);
+	// Keeping both the format and the size would only copy the images.
+	const unchanged = tool === 'convertImages' && imageFormat === 'original' && !maxSide;
 	const [outputDir, setOutputDir] = useState<string | null>(null);
 	const { issue, start, starting } = useStartTask();
 	const t = useTranslate();
@@ -59,12 +68,33 @@ export const ToolOptions = ({ tool }: { tool: OptionsTool }) => {
 
 	const run = () => {
 		const paths = files.map(file => file.path);
-		return start({ compresses, label: LABELS[tool], paths }, () => START_TASK[tool]({ format, outputDir, paths, quality, resolution }));
+		return start({ compresses, label: LABELS[tool], paths }, () => START_TASK[tool]({ format, imageFormat, maxSide: maxSide || null, outputDir, paths, quality, resolution }));
 	};
 
 	return (
 		<section className='flex scroll-my-6 flex-col gap-4' ref={section}>
 			{converts && office !== undefined && office !== 'installed' && <LibreOfficeCard />}
+			{tool === 'convertImages' && (
+				<div className='flex flex-col gap-3 text-xs'>
+					<ChoiceField
+						label={t('options.format')}
+						onChange={setImageFormat}
+						options={CONVERT_CHOICES.map(value => ({ label: value === 'original' ? t('options.format.original') : value, value }))}
+						value={imageFormat}
+					/>
+					<label className='flex items-center justify-between gap-6'>
+						<span>{t('options.maxSide')}</span>
+						<Input
+							className='w-40 text-right font-mono'
+							inputMode='numeric'
+							// Only digits reach the state, so the size is always a whole number.
+							onChange={event => setSide(event.currentTarget.value.replace(/\D/g, ''))}
+							placeholder={t('options.maxSideKeep')}
+							value={side}
+						/>
+					</label>
+				</div>
+			)}
 			{tool === 'pdfToImages' && (
 				<div className='flex flex-col gap-3 text-xs'>
 					<ChoiceField label={t('options.format')} onChange={setFormat} options={PAGE_IMAGE_FORMATS.map(value => ({ label: value, value }))} value={format} />
@@ -79,7 +109,7 @@ export const ToolOptions = ({ tool }: { tool: OptionsTool }) => {
 			<div className='flex items-center justify-end gap-6'>
 				{compresses && <QualityField onChange={setQuality} value={quality} />}
 				<OutputFolderField onChange={setOutputDir} value={outputDir} />
-				<Button disabled={starting || (converts && office !== 'installed')} onClick={() => void run()}>
+				<Button disabled={starting || unchanged || (converts && office !== 'installed')} onClick={() => void run()}>
 					{t(ACTIONS[tool])}
 				</Button>
 			</div>

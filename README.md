@@ -17,17 +17,18 @@ An open-source, local-first desktop alternative to iLovePDF for macOS and Window
 
 ## Tools
 
-| Tool                  | Input                          | Result                                           |
-| --------------------- | ------------------------------ | ------------------------------------------------ |
-| **Compress images**   | PNG, JPG, WebP, AVIF, GIF, SVG | Smaller files in the same format                 |
-| **Images to PDF**     | PNG, JPG, WebP, AVIF, GIF      | One PDF with a page per image, in your order     |
-| **Compress PDF**      | PDF                            | Recompresses the images inside                   |
-| **PDF to images**     | PDF                            | A JPG or PNG per page                            |
-| **Merge PDF**         | PDF                            | One file, with the pages in the order you choose |
-| **Organize PDF**      | PDF                            | Pages rotated, deleted, reordered or extracted   |
-| **Split PDF**         | PDF                            | One file per page range                          |
-| **Word to PDF**       | DOC, DOCX                      | PDF (needs LibreOffice)                          |
-| **PowerPoint to PDF** | PPT, PPTX                      | PDF (needs LibreOffice)                          |
+| Tool                   | Input                          | Result                                           |
+| ---------------------- | ------------------------------ | ------------------------------------------------ |
+| **Compress images**    | PNG, JPG, WebP, AVIF, GIF, SVG | Smaller files in the same format                 |
+| **Convert and resize** | PNG, JPG, WebP, AVIF, GIF      | PNG, JPG, WebP or AVIF, smaller if you want      |
+| **Images to PDF**      | PNG, JPG, WebP, AVIF, GIF      | One PDF with a page per image, in your order     |
+| **Compress PDF**       | PDF                            | Recompresses the images inside                   |
+| **PDF to images**      | PDF                            | A JPG or PNG per page                            |
+| **Merge PDF**          | PDF                            | One file, with the pages in the order you choose |
+| **Organize PDF**       | PDF                            | Pages rotated, deleted, reordered or extracted   |
+| **Split PDF**          | PDF                            | One file per page range                          |
+| **Word to PDF**        | DOC, DOCX                      | PDF (needs LibreOffice)                          |
+| **PowerPoint to PDF**  | PPT, PPTX                      | PDF (needs LibreOffice)                          |
 
 Originals are never overwritten. Password protected PDFs are not supported, and PDFs made mostly of text barely shrink.
 
