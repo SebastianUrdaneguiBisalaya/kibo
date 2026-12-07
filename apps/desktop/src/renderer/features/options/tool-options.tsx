@@ -14,6 +14,7 @@ import { LibreOfficeCard } from '../libreoffice/libreoffice-card';
 import { useLibreOffice } from '../libreoffice/libreoffice-store';
 import { OutputFolderField } from './output-folder-field';
 import { QualityField } from './quality-field';
+import { NEW_STAMP, StampFields } from './stamp-fields';
 import { type OptionsTool, START_TASK } from './start-task';
 
 const LABELS: Record<OptionsTool, MessageKey> = {
@@ -22,6 +23,7 @@ const LABELS: Record<OptionsTool, MessageKey> = {
 	convertImages: 'tools.convertImages',
 	pdfToImages: 'tools.pdfToImages',
 	powerpoint: 'tools.powerpoint',
+	stamp: 'tools.stamp',
 	word: 'tools.word',
 };
 
@@ -31,6 +33,7 @@ const ACTIONS: Record<OptionsTool, MessageKey> = {
 	convertImages: 'options.apply',
 	pdfToImages: 'options.export',
 	powerpoint: 'options.convert',
+	stamp: 'stamp.action',
 	word: 'options.convert',
 };
 
@@ -42,11 +45,12 @@ export const ToolOptions = ({ tool }: { tool: OptionsTool }) => {
 	const [quality, setQuality] = useState(75);
 	const [format, setFormat] = useState<PageImageFormat>('jpg');
 	const [resolution, setResolution] = useState<PageImageResolution>('medium');
+	const [stamp, setStamp] = useState(NEW_STAMP);
 	const [imageFormat, setImageFormat] = useState<ConvertChoice>('original');
 	const [side, setSide] = useState('');
 	const maxSide = side === '' ? null : Math.min(Number(side), 20_000);
-	// Keeping both the format and the size would only copy the images.
-	const unchanged = tool === 'convertImages' && imageFormat === 'original' && !maxSide;
+	// With nothing to change, the result would only be a copy.
+	const unchanged = (tool === 'convertImages' && imageFormat === 'original' && !maxSide) || (tool === 'stamp' && stamp.text.trim() === '' && stamp.numbers === 'none');
 	const [outputDir, setOutputDir] = useState<string | null>(null);
 	const { issue, start, starting } = useStartTask();
 	const t = useTranslate();
@@ -68,7 +72,7 @@ export const ToolOptions = ({ tool }: { tool: OptionsTool }) => {
 
 	const run = () => {
 		const paths = files.map(file => file.path);
-		return start({ compresses, label: LABELS[tool], paths }, () => START_TASK[tool]({ format, imageFormat, maxSide: maxSide || null, outputDir, paths, quality, resolution }));
+		return start({ compresses, label: LABELS[tool], paths }, () => START_TASK[tool]({ format, imageFormat, maxSide: maxSide || null, outputDir, paths, quality, resolution, stamp }));
 	};
 
 	return (
@@ -95,6 +99,7 @@ export const ToolOptions = ({ tool }: { tool: OptionsTool }) => {
 					</label>
 				</div>
 			)}
+			{tool === 'stamp' && <StampFields onChange={setStamp} value={stamp} />}
 			{tool === 'pdfToImages' && (
 				<div className='flex flex-col gap-3 text-xs'>
 					<ChoiceField label={t('options.format')} onChange={setFormat} options={PAGE_IMAGE_FORMATS.map(value => ({ label: value, value }))} value={format} />

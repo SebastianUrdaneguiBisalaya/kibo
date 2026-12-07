@@ -9,10 +9,12 @@ import {
 	PDF_MERGE_KIND,
 	PDF_ORGANIZE_KIND,
 	PDF_SPLIT_KIND,
+	PDF_STAMP_KIND,
 	PDF_TO_IMAGES_KIND,
 	pdfFromImagesTask,
 	pdfToImagesTask,
 	splitPdfTask,
+	stampPdfsTask,
 } from '@kibo/pdf';
 import type { TaskHandler } from '@kibo/tasks';
 
@@ -29,5 +31,6 @@ export const handlers: Record<string, TaskHandler> = {
 	[PDF_MERGE_KIND]: mergePdfsTask,
 	[PDF_ORGANIZE_KIND]: organizePdfTask,
 	[PDF_SPLIT_KIND]: splitPdfTask,
+	[PDF_STAMP_KIND]: stampPdfsTask,
 	[PDF_TO_IMAGES_KIND]: pdfToImagesTask,
 };

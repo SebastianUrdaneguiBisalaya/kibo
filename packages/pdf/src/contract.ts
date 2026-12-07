@@ -103,3 +103,32 @@ export const organizePdfInputSchema = z.object({
 	path: z.string(),
 });
 export type OrganizePdfInput = z.output<typeof organizePdfInputSchema>;
+
+/** The kind the main process passes to the task runner for stamping. */
+export const PDF_STAMP_KIND = 'pdf.stamp';
+
+export const WATERMARK_POSITIONS = ['center', 'top', 'bottom'] as const;
+export type WatermarkPosition = (typeof WATERMARK_POSITIONS)[number];
+
+/** Percentages offered for the watermark. */
+export const WATERMARK_OPACITIES = ['15', '30', '60'] as const;
+
+export const NUMBER_POSITIONS = ['bottomCenter', 'bottomRight', 'topRight'] as const;
+export type NumberPosition = (typeof NUMBER_POSITIONS)[number];
+
+export const watermarkSchema = z.object({
+	opacity: z.number().min(1).max(100),
+	/** `center` runs along the diagonal. */
+	position: z.enum(WATERMARK_POSITIONS),
+	text: z.string().trim().min(1).max(100),
+});
+export type Watermark = z.output<typeof watermarkSchema>;
+
+export const stampPdfsInputSchema = z.object({
+	numbers: z.enum(NUMBER_POSITIONS).nullable(),
+	/** Folder to save in; null saves each result next to its original. */
+	outputDir: z.string().nullable(),
+	paths: z.array(z.string()).min(1),
+	watermark: watermarkSchema.nullable(),
+});
+export type StampPdfsInput = z.output<typeof stampPdfsInputSchema>;

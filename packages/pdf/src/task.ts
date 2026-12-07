@@ -13,10 +13,12 @@ import {
 	pdfToImagesInputSchema,
 	SPLIT_SUFFIX,
 	splitPdfInputSchema,
+	stampPdfsInputSchema,
 } from './contract';
 import { pdfFromImages } from './from-images';
 import { mergePdfs } from './merge';
 import { type SplitPart, splitPdf } from './split';
+import { stampPdf } from './stamp';
 import { pdfToImages } from './to-images';
 
 /**
@@ -143,4 +145,28 @@ export const organizePdfTask: TaskHandler = async (rawInput, report) => {
 	const result = await mergePdfs({ onInput: (file, state) => report({ file, state, step: null }), output, pages: pages.map(page => ({ ...page, path: input })) });
 	if (!result.ok) return result;
 	return { ok: true, value: { issues: [], outputs: [await describeOutput([input], result.value.output)] } };
+};
+
+/**
+ * Stamps the watermark and page numbers on each PDF, saved next to its original (or in the chosen folder) with the
+ * `-stamped` suffix. A PDF that fails is reported and the rest keep going; the task fails only when nothing was saved.
+ */
+export const stampPdfsTask: TaskHandler = async (rawInput, report) => {
+	const parsed = parseWith(stampPdfsInputSchema, rawInput);
+	if (!parsed.ok) return parsed;
+	const { numbers, outputDir, paths, watermark } = parsed.value;
+
+	const outputs: OutputFile[] = [];
+	const issues: Issue[] = [];
+	for (const input of paths) {
+		report({ file: input, state: 'working', step: null });
+		const output = await outputPath({ input, outputDir: outputDir ?? undefined, suffix: '-stamped' });
+		const result = await stampPdf({ input, numbers, output, watermark });
+		if (result.ok) outputs.push(await describeOutput([input], result.value.output));
+		else issues.push(...result.error.issues);
+		report({ file: input, state: result.ok ? 'done' : 'failed', step: null });
+	}
+
+	if (outputs.length === 0 && issues.length > 0) return { error: { code: 'internal', issues }, ok: false };
+	return { ok: true, value: { issues, outputs } };
 };
