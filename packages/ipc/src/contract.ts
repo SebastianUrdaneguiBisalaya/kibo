@@ -1,4 +1,5 @@
 import { appUpdateStatusSchema, type JsonValue } from '@kibo/core';
+import { compressImagesInputSchema } from '@kibo/image';
 import { settingsPatchSchema, settingsSchema } from '@kibo/settings';
 import { z } from 'zod';
 
@@ -29,6 +30,10 @@ export const CHANNELS = {
 		pickFiles: channel('files:pick-files', z.object({ extensions: z.array(z.string()), multiple: z.boolean() }), z.object({ paths: z.array(z.string()) })),
 		/** Opens the native folder dialog; `path` is null when the user cancels. */
 		pickFolder: channel('files:pick-folder', z.null(), z.object({ path: z.string().nullable() })),
+	},
+	image: {
+		/** Starts compressing PNG, JPG and WebP files picked with the file dialog; progress arrives as task events. */
+		compress: channel('image:compress', compressImagesInputSchema, z.object({ taskId: z.string() })),
 	},
 	settings: {
 		get: channel('settings:get', z.null(), settingsSchema),

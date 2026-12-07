@@ -3,6 +3,7 @@ import { DEFAULT_LOCALE, type Locale } from './index';
 const en = {
 	'notifications.taskDone': 'Your files are ready.',
 	'notifications.taskFailed': 'Something went wrong. Open Kibo to see what happened.',
+	'notifications.taskNoOutput': 'Nothing was saved. Open Kibo to see why.',
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -10,6 +11,7 @@ export type MessageKey = keyof typeof en;
 const es: Record<MessageKey, string> = {
 	'notifications.taskDone': 'Tus archivos están listos.',
 	'notifications.taskFailed': 'Algo salió mal. Abre Kibo para ver qué pasó.',
+	'notifications.taskNoOutput': 'No se guardó nada. Abre Kibo para ver por qué.',
 };
 
 const messages: Record<Locale, Record<MessageKey, string>> = { en, es };

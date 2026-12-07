@@ -1,0 +1,25 @@
+{
+  "name": "@kibo/image",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Image compression for Kibo (PNG, JPG and WebP) with sharp.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "bun test --pass-with-no-tests",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@kibo/core": "workspace:*",
+    "@kibo/files": "workspace:*",
+    "@kibo/tasks": "workspace:*",
+    "sharp": "0.35.6",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}

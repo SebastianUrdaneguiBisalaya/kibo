@@ -1,0 +1,64 @@
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
+import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { compressImagesTask } from './task';
+import { writeTestImage } from './test-images';
+
+let dir = '';
+
+beforeEach(async () => {
+	dir = await mkdtemp(path.join(tmpdir(), 'kibo-image-task-'));
+});
+
+afterEach(async () => {
+	await rm(dir, { force: true, recursive: true });
+});
+
+const run = (paths: string[], quality = 60) => compressImagesTask({ outputDir: null, paths, quality }, () => undefined);
+
+describe('compressImagesTask', () => {
+	test('keeps going when one file fails, saves the rest and reports the problem', async () => {
+		const good = await writeTestImage(path.join(dir, 'good.jpg'));
+		const broken = path.join(dir, 'broken.png');
+		await writeFile(broken, 'not an image');
+		const result = await run([broken, good]);
+		expect(result.ok).toBe(true);
+		if (!result.ok) return;
+		expect(result.value.outputs).toEqual([path.join(dir, 'good-compressed.jpg')]);
+		expect(result.value.issues.map(issue => [issue.key, issue.field])).toEqual([['image.processingFailed', broken]]);
+	});
+
+	test('reports progress for every file', async () => {
+		const first = await writeTestImage(path.join(dir, 'a.jpg'));
+		const second = await writeTestImage(path.join(dir, 'b.webp'));
+		const progress: string[] = [];
+		await compressImagesTask({ outputDir: null, paths: [first, second], quality: 60 }, (done, total) => progress.push(`${done}/${total}`));
+		expect(progress).toEqual(['1/2', '2/2']);
+	});
+
+	test('fails only when nothing was saved and something went wrong', async () => {
+		const broken = path.join(dir, 'broken.png');
+		await writeFile(broken, 'not an image');
+		const result = await run([broken]);
+		expect(result.ok).toBe(false);
+		expect(await readdir(dir)).toEqual(['broken.png']);
+	});
+
+	test('only reports, without failing, the files that did not get smaller', async () => {
+		const low = await writeTestImage(path.join(dir, 'low.jpg'), 10);
+		const result = await run([low], 100);
+		expect(result.ok).toBe(true);
+		if (!result.ok) return;
+		expect(result.value.outputs).toEqual([]);
+		expect(result.value.issues[0]?.key).toBe('image.notSmaller');
+	});
+
+	test('rejects an invalid input: no files, or a quality outside 1 to 100', async () => {
+		const file = await writeTestImage(path.join(dir, 'a.jpg'));
+		expect((await run([])).ok).toBe(false);
+		expect((await run([file], 0)).ok).toBe(false);
+		expect((await run([file], 101)).ok).toBe(false);
+		expect(await readdir(dir)).toEqual(['a.jpg']);
+	});
+});

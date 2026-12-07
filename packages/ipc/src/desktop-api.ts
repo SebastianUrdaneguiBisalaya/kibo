@@ -1,4 +1,5 @@
 import { type AppUpdateStatus, appUpdateStatusSchema, fail, type JsonValue, parseResult, type Result } from '@kibo/core';
+import type { CompressImagesInput } from '@kibo/image';
 import type { Settings, SettingsPatch } from '@kibo/settings';
 import { type TaskEvent, taskEventSchema } from '@kibo/tasks';
 import { z } from 'zod';
@@ -13,6 +14,10 @@ export type DesktopApi = {
 		/** Native file dialog; `paths` is empty when the user cancels. */
 		pickFiles: (options: { extensions: string[]; multiple: boolean }) => Promise<Result<{ paths: string[] }>>;
 		pickFolder: () => Promise<Result<{ path: string | null }>>;
+	};
+	image: {
+		/** Every path must come from `files.pickFiles` and `outputDir` from `files.pickFolder`. */
+		compress: (input: CompressImagesInput) => Promise<Result<{ taskId: string }>>;
 	};
 	settings: {
 		get: () => Promise<Result<Settings>>;
@@ -58,6 +63,7 @@ export const createDesktopApi = (transport: Transport): DesktopApi => {
 			pickFiles: options => call(CHANNELS.files.pickFiles, options),
 			pickFolder: () => call(CHANNELS.files.pickFolder, null),
 		},
+		image: { compress: input => call(CHANNELS.image.compress, input) },
 		settings: {
 			get: () => call(CHANNELS.settings.get, null),
 			getAvatar: () => call(CHANNELS.settings.getAvatar, null),
