@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { PDFDocument } from '@cantoo/pdf-lib';
-import { mergePdfsInputSchema, splitPdfInputSchema } from './contract';
-import { mergePdfsTask, splitPdfTask } from './task';
-import { writeTestPdf } from './test-pdfs';
+import { compressPdfsInputSchema, mergePdfsInputSchema, splitPdfInputSchema } from './contract';
+import { compressPdfsTask, mergePdfsTask, splitPdfTask } from './task';
+import { writeImagePdf, writeTestPdf } from './test-pdfs';
 
 let dir = '';
 
@@ -69,5 +69,43 @@ describe('splitPdfInputSchema', () => {
 		expect(parse([])).toBe(false);
 		expect(parse([{ from: 0, to: 2 }])).toBe(false);
 		expect(parse([{ from: 1, to: 2 }])).toBe(true);
+	});
+});
+
+describe('compressPdfsTask', () => {
+	const run = (paths: string[]) => compressPdfsTask({ outputDir: null, paths, quality: 50 }, () => undefined);
+
+	test('saves -compressed next to the original, never overwrites, and keeps going when one file fails', async () => {
+		const good = await writeImagePdf(path.join(dir, 'good.pdf'));
+		const broken = path.join(dir, 'broken.pdf');
+		await writeFile(broken, 'not a pdf');
+
+		const one = await run([broken, good]);
+		expect(one.ok).toBe(true);
+		if (!one.ok) return;
+		expect(one.value.outputs).toEqual([path.join(dir, 'good-compressed.pdf')]);
+		expect(one.value.issues.map(issue => [issue.key, issue.field])).toEqual([['pdf.invalidFile', broken]]);
+
+		const two = await run([good]);
+		expect(two.ok && two.value.outputs).toEqual([path.join(dir, 'good-compressed-1.pdf')]);
+	});
+
+	test('a single PDF that cannot get smaller is not a failure: nothing is saved and pdf.notSmaller is reported', async () => {
+		const text = await writeTestPdf(path.join(dir, 'text.pdf'), [100]);
+		const result = await run([text]);
+		expect(result.ok).toBe(true);
+		if (!result.ok) return;
+		expect(result.value.outputs).toEqual([]);
+		expect(result.value.issues.map(issue => [issue.key, issue.field])).toEqual([['pdf.notSmaller', text]]);
+	});
+});
+
+describe('compressPdfsInputSchema', () => {
+	test('needs at least one PDF and a quality from 1 to 100', () => {
+		const parse = (paths: string[], quality: number) => compressPdfsInputSchema.safeParse({ outputDir: null, paths, quality }).success;
+		expect(parse([], 50)).toBe(false);
+		expect(parse(['/a.pdf'], 0)).toBe(false);
+		expect(parse(['/a.pdf'], 101)).toBe(false);
+		expect(parse(['/a.pdf'], 50)).toBe(true);
 	});
 });
