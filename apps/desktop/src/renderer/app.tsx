@@ -1,15 +1,19 @@
 import { useEffect } from 'react';
 import { HomeScreen } from './features/home/home-screen';
+import { OnboardingScreen } from './features/onboarding/onboarding-screen';
 import { useLocale } from './shared/hooks/use-locale';
 import { useSystemTheme } from './shared/hooks/use-system-theme';
+import { useTranslateIssue } from './shared/hooks/use-translate-issue';
 import { AppShell } from './shared/layout/app-shell';
 import { useSettings } from './shared/stores/settings-store';
 
-/** Loads the settings and shows the current screen inside the shared layout. */
+/** Loads the settings, then shows the onboarding once and afterwards the current screen inside the shared layout. */
 export const App = () => {
-	const loaded = useSettings(state => state.settings !== null);
+	const onboarded = useSettings(state => state.settings?.onboarded);
 	const locale = useLocale();
 	const load = useSettings(state => state.load);
+	const loadIssue = useSettings(state => state.loadIssue);
+	const translateIssue = useTranslateIssue();
 	useSystemTheme();
 
 	useEffect(() => {
@@ -20,8 +24,11 @@ export const App = () => {
 		document.documentElement.lang = locale;
 	}, [locale]);
 
+	// A failure is shown instead of leaving an empty window.
+	if (loadIssue !== null) return <p className='p-12 text-destructive'>{translateIssue(loadIssue)}</p>;
 	// Nothing is drawn until the language is known, so no text flashes in the wrong one.
-	if (!loaded) return null;
+	if (onboarded === undefined) return null;
+	if (!onboarded) return <OnboardingScreen />;
 
 	return (
 		<AppShell>

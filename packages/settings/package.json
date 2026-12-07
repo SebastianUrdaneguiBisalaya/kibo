@@ -6,7 +6,8 @@
   "license": "MIT",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./contract": "./src/schema.ts"
   },
   "scripts": {
     "test": "bun test --pass-with-no-tests",

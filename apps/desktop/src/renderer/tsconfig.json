@@ -4,6 +4,7 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "jsx": "react-jsx",
     "module": "Preserve",
+    "paths": { "@/*": ["../../../../packages/ui/src/*"] },
     "types": ["bun"]
   },
   "include": ["."]
