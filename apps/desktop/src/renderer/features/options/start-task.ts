@@ -4,9 +4,10 @@ import type { PageImageFormat, PageImageResolution } from '@kibo/pdf/contract';
 import type { Stamp } from './stamp-fields';
 
 /** The tools that start from the home, with a few options and an output folder. */
-export type OptionsTool = 'word' | 'powerpoint' | 'compressImages' | 'convertImages' | 'compressPdf' | 'pdfToImages' | 'stamp';
+export type OptionsTool = 'word' | 'powerpoint' | 'compressImages' | 'convertImages' | 'compressPdf' | 'pdfToImages' | 'stamp' | 'protect' | 'unlock';
 
 type TaskOptions = {
+	password: string;
 	stamp: Stamp;
 	imageFormat: ConvertChoice;
 	maxSide: number | null;
@@ -23,11 +24,13 @@ const convert = ({ outputDir, paths }: TaskOptions): Started => window.desktop.o
 
 /** How each tool starts its task. */
 export const START_TASK: Record<OptionsTool, (options: TaskOptions) => Started> = {
-	compressImages: options => window.desktop.image.compress(options),
+	compressImages: ({ outputDir, paths, quality }) => window.desktop.image.compress({ outputDir, paths, quality }),
 	convertImages: ({ imageFormat, maxSide, outputDir, paths }) => window.desktop.image.convert({ format: imageFormat, maxSide, outputDir, paths }),
-	compressPdf: options => window.desktop.pdf.compress(options),
+	compressPdf: ({ outputDir, paths, quality }) => window.desktop.pdf.compress({ outputDir, paths, quality }),
 	pdfToImages: ({ format, outputDir, paths, resolution }) => window.desktop.pdf.toImages({ format, outputDir, paths, resolution }),
 	powerpoint: convert,
+	protect: ({ outputDir, password, paths }) => window.desktop.pdf.protect({ outputDir, password, paths }),
+	unlock: ({ outputDir, password, paths }) => window.desktop.pdf.unlock({ outputDir, password, paths }),
 	stamp: ({ outputDir, paths, stamp }) =>
 		window.desktop.pdf.stamp({
 			numbers: stamp.numbers === 'none' ? null : stamp.numbers,

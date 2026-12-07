@@ -16,6 +16,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@hyzyla/pdfium": "3.0.1",
+        "@neslinesli93/qpdf-wasm": "0.3.1",
         "sharp": "0.35.6",
         "svgo": "4.1.0",
       },
@@ -167,6 +168,7 @@
         "@kibo/core": "workspace:*",
         "@kibo/files": "workspace:*",
         "@kibo/tasks": "workspace:*",
+        "@neslinesli93/qpdf-wasm": "0.3.1",
         "sharp": "0.35.6",
         "zod": "catalog:",
       },
@@ -477,6 +479,8 @@
     "@modelcontextprotocol/core": ["@modelcontextprotocol/core@2.4.0", "", { "dependencies": { "zod": "^4.2.0" } }, "sha512-z8QBKqdfXLPzkLQuG4xp8hrVEMm1PZ1IgxMN2sMbJiFiAKOWXnAzogXn2W4aqIBlP1ea6U5yiqVquvUNM1Cj6Q=="],
 
     "@modelcontextprotocol/server": ["@modelcontextprotocol/server@2.4.0", "", { "dependencies": { "@modelcontextprotocol/core": "2.4.0", "zod": "^4.2.0" } }, "sha512-rgR9yxSaAJ+bcsi/XroT/S2AfPiIWloXAnrdfYSCms9ivVju0ishu/wW0J21Ho6+ZOR1r7RyeRbjiRuF87ix5Q=="],
+
+    "@neslinesli93/qpdf-wasm": ["@neslinesli93/qpdf-wasm@0.3.1", "", {}, "sha512-pN6wK7JSq66dtmFpncxPAvuOrILm+sdrm1SI8ZKMCl3TSKKHQeCXoes4p8gXNez8dpEhZ0st+qeN4tLbeCm3kw=="],
 
     "@next/env": ["@next/env@16.5.0", "", {}, "sha512-OjJ76ZNpTqioAHu8DI2MEx5J0hmHwaRHq/rN7KHb0HkjNiryFwvcQ+6hg3WrrFaIBrA7CyyeYm0Sbsy2FQw5uA=="],
 

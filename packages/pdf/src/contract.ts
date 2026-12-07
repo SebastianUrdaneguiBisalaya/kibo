@@ -132,3 +132,19 @@ export const stampPdfsInputSchema = z.object({
 	watermark: watermarkSchema.nullable(),
 });
 export type StampPdfsInput = z.output<typeof stampPdfsInputSchema>;
+
+/** The kinds the main process passes to the task runner for adding and removing a password. */
+export const PDF_PROTECT_KIND = 'pdf.protect';
+export const PDF_UNLOCK_KIND = 'pdf.unlock';
+
+/** The longest password AES-256 PDFs take. */
+export const PASSWORD_MAX_LENGTH = 127;
+
+export const passwordPdfsInputSchema = z.object({
+	/** Folder to save in; null saves each result next to its original. */
+	outputDir: z.string().nullable(),
+	/** Only travels to the task that uses it: it is never saved or logged. */
+	password: z.string().min(1).max(PASSWORD_MAX_LENGTH),
+	paths: z.array(z.string()).min(1),
+});
+export type PasswordPdfsInput = z.output<typeof passwordPdfsInputSchema>;

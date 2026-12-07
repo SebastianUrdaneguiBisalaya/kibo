@@ -1,6 +1,18 @@
 import { DEFAULT_LOCALE, type Locale } from './index';
 
 const en = {
+	'password.label': 'Password',
+	'password.mismatch': 'The passwords do not match.',
+	'password.protect': 'Protect',
+	'password.repeat': 'Repeat password',
+	'password.unlock': 'Unlock',
+	'pdf.alreadyProtected': 'This PDF already has a password. Unlock it first.',
+	'pdf.notProtected': 'This PDF has no password.',
+	'pdf.wrongPassword': 'The password is not correct.',
+	'tools.protect': 'Protect PDF',
+	'tools.protectHint': 'Add a password',
+	'tools.unlock': 'Unlock PDF',
+	'tools.unlockHint': 'Remove its password',
 	'pdf.unsupportedText': 'The watermark has characters the font cannot draw. Use letters, numbers and common symbols.',
 	'stamp.action': 'Apply',
 	'stamp.numbers': 'Page numbers',
@@ -180,6 +192,18 @@ const en = {
 export type MessageKey = keyof typeof en;
 
 const es: Record<MessageKey, string> = {
+	'password.label': 'Contraseña',
+	'password.mismatch': 'Las contraseñas no coinciden.',
+	'password.protect': 'Proteger',
+	'password.repeat': 'Repite la contraseña',
+	'password.unlock': 'Desbloquear',
+	'pdf.alreadyProtected': 'Este PDF ya tiene contraseña. Quítasela primero.',
+	'pdf.notProtected': 'Este PDF no tiene contraseña.',
+	'pdf.wrongPassword': 'La contraseña no es correcta.',
+	'tools.protect': 'Proteger PDF',
+	'tools.protectHint': 'Ponle una contraseña',
+	'tools.unlock': 'Desbloquear PDF',
+	'tools.unlockHint': 'Quítale la contraseña',
 	'pdf.unsupportedText': 'La marca de agua tiene caracteres que la fuente no puede dibujar. Usa letras, números y símbolos comunes.',
 	'stamp.action': 'Aplicar',
 	'stamp.numbers': 'Numeración',

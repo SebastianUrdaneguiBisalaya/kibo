@@ -24,14 +24,14 @@ export const ToolGrid = ({ onSelect, selected }: ToolGridProps) => {
 			{TOOL_GROUPS.map(group => (
 				<section className='flex flex-col gap-3' key={group}>
 					<h2 className='text-xs font-semibold tracking-widest text-muted-foreground uppercase'>{t(`groups.${group}`)}</h2>
-					<div className='grid grid-cols-3 border-t border-l'>
+					<div className='grid grid-cols-3 pt-px pl-px'>
 						{TOOLS.filter(tool => tool.group === group).map(tool => {
 							const picked = paths.length > 0;
 							const fits = picked && acceptsFiles(tool, paths);
 							return (
 								<button
 									aria-pressed={picked ? tool.id === selected : undefined}
-									className={`flex h-28 flex-col justify-between border-r border-b px-5 py-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:text-muted-foreground disabled:opacity-60 ${tool.id === selected ? 'bg-primary text-primary-foreground' : 'enabled:hover:bg-muted'}`}
+									className={`flex h-28 flex-col justify-between -mt-px -ml-px border px-5 py-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:text-muted-foreground disabled:opacity-60 ${tool.id === selected ? 'bg-primary text-primary-foreground' : 'enabled:hover:bg-muted'}`}
 									disabled={picked && !fits}
 									key={tool.id}
 									onClick={() => {

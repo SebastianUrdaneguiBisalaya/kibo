@@ -16,7 +16,7 @@
     "build:main": "bun build src/main.ts --target=node --format=esm --external electron --outfile dist/main.js",
     "build:preload": "bun build src/preload.ts --target=node --format=cjs --external electron --outfile dist/preload.cjs",
     "build:renderer": "bun scripts/build-renderer.ts",
-    "build:worker": "bun build src/task-worker.ts src/info-worker.ts --target=node --format=esm --external electron --external sharp --external svgo --external @hyzyla/pdfium --outdir dist",
+    "build:worker": "bun build src/task-worker.ts src/info-worker.ts --target=node --format=esm --external electron --external sharp --external svgo --external @hyzyla/pdfium --external @neslinesli93/qpdf-wasm --outdir dist",
     "dev": "bun scripts/dev.ts",
     "dist:mac": "bun run build && electron-builder --mac --publish never",
     "dist:win": "bun run build && electron-builder --win --publish never",
@@ -26,6 +26,7 @@
   },
   "dependencies": {
     "@hyzyla/pdfium": "3.0.1",
+    "@neslinesli93/qpdf-wasm": "0.3.1",
     "sharp": "0.35.6",
     "svgo": "4.1.0"
   },

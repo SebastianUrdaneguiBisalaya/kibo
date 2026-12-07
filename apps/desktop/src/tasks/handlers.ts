@@ -8,13 +8,17 @@ import {
 	PDF_FROM_IMAGES_KIND,
 	PDF_MERGE_KIND,
 	PDF_ORGANIZE_KIND,
+	PDF_PROTECT_KIND,
 	PDF_SPLIT_KIND,
 	PDF_STAMP_KIND,
 	PDF_TO_IMAGES_KIND,
+	PDF_UNLOCK_KIND,
 	pdfFromImagesTask,
 	pdfToImagesTask,
+	protectPdfsTask,
 	splitPdfTask,
 	stampPdfsTask,
+	unlockPdfsTask,
 } from '@kibo/pdf';
 import type { TaskHandler } from '@kibo/tasks';
 
@@ -30,7 +34,9 @@ export const handlers: Record<string, TaskHandler> = {
 	[PDF_FROM_IMAGES_KIND]: pdfFromImagesTask,
 	[PDF_MERGE_KIND]: mergePdfsTask,
 	[PDF_ORGANIZE_KIND]: organizePdfTask,
+	[PDF_PROTECT_KIND]: protectPdfsTask,
 	[PDF_SPLIT_KIND]: splitPdfTask,
 	[PDF_STAMP_KIND]: stampPdfsTask,
 	[PDF_TO_IMAGES_KIND]: pdfToImagesTask,
+	[PDF_UNLOCK_KIND]: unlockPdfsTask,
 };
