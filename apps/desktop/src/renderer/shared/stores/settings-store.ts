@@ -8,6 +8,7 @@ type SettingsState = {
 	load: () => Promise<void>;
 	/** Why the settings could not be loaded, or null. */
 	loadIssue: Issue | null;
+	removeAvatar: () => Promise<void>;
 	/** Saves some settings. Returns what went wrong, or null. */
 	save: (patch: SettingsPatch) => Promise<Issue | null>;
 	/** Saves a picked picture as the profile one. Returns what went wrong, or null. */
@@ -28,6 +29,10 @@ export const useSettings = create<SettingsState>()((set, get) => ({
 		if (avatar.ok) set({ avatar: avatar.value.dataUrl });
 	},
 	loadIssue: null,
+	removeAvatar: async () => {
+		const result = await window.desktop.settings.removeAvatar();
+		if (result.ok) await get().load();
+	},
 	save: async patch => {
 		const result = await window.desktop.settings.update(patch);
 		if (result.ok) set({ settings: result.value });

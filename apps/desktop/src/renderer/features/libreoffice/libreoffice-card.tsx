@@ -2,18 +2,24 @@ import { Button } from '@kibo/ui/components/button';
 import { FieldError } from '@kibo/ui/components/field';
 import { Progress } from '@kibo/ui/components/progress';
 import { Spinner } from '@kibo/ui/components/spinner';
+import { useEffect } from 'react';
 import { formatBytes } from '../../shared/format/format-bytes';
 import { useLocale } from '../../shared/hooks/use-locale';
 import { useTranslate } from '../../shared/hooks/use-translate';
 import { useTranslateIssue } from '../../shared/hooks/use-translate-issue';
 import { useLibreOffice } from './libreoffice-store';
 
-/** Offers the LibreOffice download, and follows it while it runs. */
-export const LibreOfficeDownload = () => {
-	const { cancel, install, issue, progress, status } = useLibreOffice();
+/** The LibreOffice component: offers its download, follows it, and removes the one Kibo downloaded. */
+export const LibreOfficeCard = () => {
+	const { cancel, install, issue, load, progress, remove, status } = useLibreOffice();
 	const locale = useLocale();
 	const t = useTranslate();
 	const translateIssue = useTranslateIssue();
+
+	useEffect(() => {
+		void load();
+	}, [load]);
+
 	if (status === null) return null;
 
 	const installing = status.state === 'installing';
@@ -28,6 +34,12 @@ export const LibreOfficeDownload = () => {
 						{status.installedBytes === null ? t('libreoffice.about', { size }) : t('libreoffice.aboutInstalled', { installed: formatBytes(status.installedBytes, locale), size })}
 					</span>
 				</span>
+				{status.source === 'system' && <span className='text-xs'>{t('libreoffice.system')}</span>}
+				{status.source === 'kibo' && (
+					<Button onClick={() => void remove()} variant='outline'>
+						{t('libreoffice.remove')}
+					</Button>
+				)}
 				{status.state === 'notInstalled' && <Button onClick={() => void install()}>{t('libreoffice.download')}</Button>}
 				{installing && (
 					<Button onClick={() => void cancel()} variant='outline'>

@@ -6,11 +6,14 @@ import { formatBytes } from '../../shared/format/format-bytes';
 import { useLocale } from '../../shared/hooks/use-locale';
 import { useTranslate } from '../../shared/hooks/use-translate';
 import { useTranslateIssue } from '../../shared/hooks/use-translate-issue';
+import { useSettings } from '../../shared/stores/settings-store';
 import { useAvatarUpload } from './use-avatar-upload';
 import { UserAvatar } from './user-avatar';
 
-/** Chooses the profile picture, which is saved right away and followed in a toast. */
-export const AvatarPicker = () => {
+/** Chooses the profile picture, which is saved right away and followed in a toast; `removable` can also take it off. */
+export const AvatarPicker = ({ removable = false }: { removable?: boolean }) => {
+	const hasAvatar = useSettings(state => state.avatar !== null);
+	const removeAvatar = useSettings(state => state.removeAvatar);
 	const { choose, dismiss, upload } = useAvatarUpload();
 	const locale = useLocale();
 	const t = useTranslate();
@@ -29,6 +32,11 @@ export const AvatarPicker = () => {
 				<UserAvatar className='size-16' fallback={<UploadIcon className='size-5' />} />
 			</Button>
 			<FieldDescription>{t('profile.photoHint')}</FieldDescription>
+			{removable && hasAvatar && (
+				<Button onClick={() => void removeAvatar()} variant='link'>
+					{t('profile.removePhoto')}
+				</Button>
+			)}
 			{upload !== null && (
 				<FileToast closeLabel={t('shared.close')} description={describe()} name={upload.name} onClose={dismiss} preview={upload.preview} progress={upload.progress} state={upload.state} />
 			)}
