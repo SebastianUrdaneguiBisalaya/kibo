@@ -1,5 +1,5 @@
 import { type AppUpdateStatus, appUpdateStatusSchema, fail, type JsonValue, parseResult, type Result } from '@kibo/core';
-import type { CompressImagesInput } from '@kibo/image';
+import type { CompressImagesInput } from '@kibo/image/contract';
 import type { Settings, SettingsPatch } from '@kibo/settings';
 import { type TaskEvent, taskEventSchema } from '@kibo/tasks';
 import { z } from 'zod';

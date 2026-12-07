@@ -1,2 +1,4 @@
 export { type CompressedImage, compressImage, IMAGE_EXTENSIONS } from './compress';
-export { COMPRESSED_SUFFIX, type CompressImagesInput, compressImagesInputSchema, compressImagesTask, IMAGE_COMPRESS_KIND } from './task';
+export { COMPRESSED_SUFFIX, type CompressImagesInput, compressImagesInputSchema, IMAGE_COMPRESS_KIND } from './contract';
+export { type OptimizedSvg, optimizeSvg } from './svg';
+export { compressImagesTask } from './task';

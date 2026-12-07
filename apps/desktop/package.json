@@ -16,7 +16,7 @@
     "build:main": "bun build src/main.ts --target=node --format=esm --external electron --outfile dist/main.js",
     "build:preload": "bun build src/preload.ts --target=node --format=cjs --external electron --outfile dist/preload.cjs",
     "build:renderer": "bun scripts/build-renderer.ts",
-    "build:worker": "bun build src/task-worker.ts --target=node --format=esm --external electron --external sharp --outfile dist/task-worker.js",
+    "build:worker": "bun build src/task-worker.ts --target=node --format=esm --external electron --external sharp --external svgo --outfile dist/task-worker.js",
     "dev": "bun scripts/dev.ts",
     "dist:linux": "bun run build && electron-builder --linux --publish never",
     "dist:mac": "bun run build && electron-builder --mac --publish never",
@@ -26,7 +26,8 @@
     "verify:fuses": "bun scripts/verify-fuses.ts"
   },
   "dependencies": {
-    "sharp": "0.35.6"
+    "sharp": "0.35.6",
+    "svgo": "4.1.0"
   },
   "devDependencies": {
     "@electron/fuses": "1.8.0",

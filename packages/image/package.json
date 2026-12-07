@@ -2,11 +2,12 @@
   "name": "@kibo/image",
   "version": "0.1.0",
   "private": true,
-  "description": "Image compression for Kibo (PNG, JPG, WebP, AVIF and GIF) with sharp.",
+  "description": "Image compression for Kibo (PNG, JPG, WebP, AVIF and GIF with sharp, SVG with svgo).",
   "license": "MIT",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./contract": "./src/contract.ts"
   },
   "scripts": {
     "test": "bun test --pass-with-no-tests",
@@ -17,6 +18,7 @@
     "@kibo/files": "workspace:*",
     "@kibo/tasks": "workspace:*",
     "sharp": "0.35.6",
+    "svgo": "4.1.0",
     "zod": "catalog:"
   },
   "devDependencies": {
