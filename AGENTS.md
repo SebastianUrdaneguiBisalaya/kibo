@@ -14,6 +14,12 @@ Rules for anyone (human or agent) changing this repo. They are rules, not sugges
 - Verify every change with `bun run check`, `bun run typecheck` and `bun run test`.
 - Git hooks (Husky) enforce this: `pre-commit` runs Biome on staged files, `pre-push` runs the typecheck and the tests. Never bypass them with `--no-verify`.
 
+## Design principles
+
+- **YAGNI (You Aren't Gonna Need It):** build only what the current issue requires. No speculative options, abstractions, packages, settings or code paths "for later". Add them when a real requirement appears.
+- **KISS (Keep It Simple, Stupid):** choose the simplest solution that works. Prefer a small function or a maintained library over a custom framework, and prefer plain data and straightforward control flow over clever patterns.
+- When a simpler design meets the requirement, use it, even if a more general one is possible.
+
 ## Workflow: issue → branch → PR
 
 **Use the `github` skill** (`.claude/skills/github`) every time the maintainer asks for an issue, a commit, a branch, a push or a pull request. It holds the templates, the commit conventions and the allowed `gh` commands.
