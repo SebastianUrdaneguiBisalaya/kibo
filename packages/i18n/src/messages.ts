@@ -1,6 +1,10 @@
 import { DEFAULT_LOCALE, type Locale } from './index';
 
 const en = {
+	'recovery.description': 'Reload Kibo to continue. Your original files are not affected.',
+	'recovery.reload': 'Reload',
+	'recovery.title': 'Something went wrong',
+	'recovery.toast': 'Something went wrong. You are back at the start.',
 	'files.added': 'Files added: {count}',
 	'files.adding': 'Adding files…',
 	'shell.windowTitle': 'Kibo - Your files, your freedom',
@@ -129,6 +133,10 @@ const en = {
 export type MessageKey = keyof typeof en;
 
 const es: Record<MessageKey, string> = {
+	'recovery.description': 'Recarga Kibo para continuar. Tus archivos originales no se ven afectados.',
+	'recovery.reload': 'Recargar',
+	'recovery.title': 'Algo salió mal',
+	'recovery.toast': 'Algo salió mal. Volviste al inicio.',
 	'files.added': 'Archivos añadidos: {count}',
 	'files.adding': 'Añadiendo archivos…',
 	'shell.windowTitle': 'Kibo - Tus archivos, tu libertad',
