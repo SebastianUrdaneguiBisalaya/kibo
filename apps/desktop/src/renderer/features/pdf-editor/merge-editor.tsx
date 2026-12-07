@@ -34,7 +34,10 @@ export const MergeEditor = ({ files, onBack, onStarted }: { files: PickedFile[];
 			action={{
 				disabled: starting || unreadable !== undefined || pages.length === 0,
 				label: t('merge.action', { count: pages.length }),
-				run: () => void start(() => window.desktop.pdf.merge({ outputDir, pages: pages.map(({ page, path }) => ({ page, path })) })),
+				run: () =>
+					void start({ compresses: false, label: 'tools.merge', paths: files.map(file => file.path) }, () =>
+						window.desktop.pdf.merge({ outputDir, pages: pages.map(({ page, path }) => ({ page, path })) })
+					),
 			}}
 			folder={{ onChange: setOutputDir, value: outputDir }}
 			hint={t('merge.hint')}

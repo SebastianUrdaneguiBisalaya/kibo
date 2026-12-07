@@ -1,6 +1,14 @@
 import { DEFAULT_LOCALE, type Locale } from './index';
 
 const en = {
+	'results.more': 'Transform more',
+	'results.nothing': 'Nothing was saved',
+	'results.openFolder': 'Open folder',
+	'results.ready': 'Done',
+	'results.showInFolder': 'Show in folder',
+	'tasks.count': '{done} of {total}',
+	'tasks.viewResults': 'View results',
+	'tasks.waiting': 'Waiting',
 	'editor.back': 'Back',
 	'merge.action': 'Merge {count} pages',
 	'merge.hint': 'Drag the pages, or type the position of each one.',
@@ -12,7 +20,6 @@ const en = {
 	'split.part': 'Part {number}',
 	'split.remove': 'Remove part {number}',
 	'split.to': 'to',
-	'home.started': 'Started. You will get a notification when your files are ready.',
 	'libreoffice.about': 'For Word and PowerPoint. {size} download.',
 	'libreoffice.aboutInstalled': 'For Word and PowerPoint. {size} download, takes {installed}.',
 	'libreoffice.download': 'Download',
@@ -91,6 +98,14 @@ const en = {
 export type MessageKey = keyof typeof en;
 
 const es: Record<MessageKey, string> = {
+	'results.more': 'Transformar otros',
+	'results.nothing': 'No se guardó nada',
+	'results.openFolder': 'Abrir carpeta',
+	'results.ready': 'Listo',
+	'results.showInFolder': 'Ver en carpeta',
+	'tasks.count': '{done} de {total}',
+	'tasks.viewResults': 'Ver resultados',
+	'tasks.waiting': 'En espera',
 	'editor.back': 'Volver',
 	'merge.action': 'Unir {count} páginas',
 	'merge.hint': 'Arrastra las páginas o escribe la posición de cada una.',
@@ -102,7 +117,6 @@ const es: Record<MessageKey, string> = {
 	'split.part': 'Parte {number}',
 	'split.remove': 'Quitar la parte {number}',
 	'split.to': 'a',
-	'home.started': 'En marcha. Recibirás una notificación cuando tus archivos estén listos.',
 	'libreoffice.about': 'Para Word y PowerPoint. Descarga de {size}.',
 	'libreoffice.aboutInstalled': 'Para Word y PowerPoint. Descarga {size}, ocupa {installed}.',
 	'libreoffice.download': 'Descargar',

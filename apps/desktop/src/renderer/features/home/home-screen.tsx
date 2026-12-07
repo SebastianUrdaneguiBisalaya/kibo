@@ -26,7 +26,6 @@ export const HomeScreen = () => {
 	const t = useTranslate();
 	const translateIssue = useTranslateIssue();
 	const [chosen, setChosen] = useState<Tool['id'] | null>(null);
-	const [started, setStarted] = useState(false);
 	const paths = files.map(file => file.path);
 	const fitting = TOOLS.filter(tool => acceptsFiles(tool, paths));
 	// The only tool that works is selected without asking.
@@ -38,13 +37,9 @@ export const HomeScreen = () => {
 
 	// Merging and splitting need room for the pages, so they take over the screen.
 	const back = () => setChosen(null);
-	const done = () => {
-		setChosen(null);
-		setStarted(true);
-	};
 	const [first] = files;
-	if (selected === 'merge') return <MergeEditor files={files} onBack={back} onStarted={done} />;
-	if (selected === 'split') return first === undefined ? null : <SplitEditor file={first} onBack={back} onStarted={done} />;
+	if (selected === 'merge') return <MergeEditor files={files} onBack={back} onStarted={back} />;
+	if (selected === 'split') return first === undefined ? null : <SplitEditor file={first} onBack={back} onStarted={back} />;
 
 	return (
 		<div className='flex flex-col gap-7'>
@@ -61,9 +56,8 @@ export const HomeScreen = () => {
 			<DropZone />
 			{issue !== null && <FieldError>{translateIssue(issue)}</FieldError>}
 			{files.length > 0 && <FileList />}
-			{started && files.length === 0 && <p className='text-sm text-muted-foreground'>{t('home.started')}</p>}
 			<ToolGrid onSelect={setChosen} selected={selected} />
-			{selected !== null && <ToolOptions key={selected} onStarted={() => setStarted(true)} tool={selected} />}
+			{selected !== null && <ToolOptions key={selected} tool={selected} />}
 		</div>
 	);
 };

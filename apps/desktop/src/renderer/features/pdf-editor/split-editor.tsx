@@ -33,7 +33,7 @@ export const SplitEditor = ({ file, onBack, onStarted }: { file: PickedFile; onB
 			action={{
 				disabled: starting || total === 0 || !valid,
 				label: t('split.action', { count: drafts.length }),
-				run: () => void start(() => window.desktop.pdf.split({ outputDir, path: file.path, ranges })),
+				run: () => void start({ compresses: false, label: 'tools.split', paths: [file.path] }, () => window.desktop.pdf.split({ outputDir, path: file.path, ranges })),
 			}}
 			folder={{ onChange: setOutputDir, value: outputDir }}
 			hint={t('split.hint', { name: file.name })}
