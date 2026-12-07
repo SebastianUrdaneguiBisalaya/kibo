@@ -1,3 +1,4 @@
+import { type ComponentId, type ComponentProgress, type ComponentStatus, componentProgressSchema } from '@kibo/components/contract';
 import { type AppUpdateStatus, appUpdateStatusSchema, fail, type JsonValue, parseResult, type Result } from '@kibo/core';
 import type { CompressImagesInput } from '@kibo/image/contract';
 import type { CompressPdfsInput, MergePdfsInput, SplitPdfInput } from '@kibo/pdf/contract';
@@ -10,6 +11,15 @@ import { type AppInfo, CHANNELS, type ChannelSpec, PUSH_CHANNELS } from './contr
 export type DesktopApi = {
 	app: {
 		info: () => Promise<Result<AppInfo>>;
+	};
+	components: {
+		cancel: (id: ComponentId) => Promise<Result<boolean>>;
+		/** Only call it after the user asks: it downloads hundreds of MB. Resolves when the install ends. */
+		install: (id: ComponentId) => Promise<Result<ComponentStatus>>;
+		/** Calls `listener` while a component installs; returns a function that stops listening. */
+		onProgress: (listener: (progress: ComponentProgress) => void) => () => void;
+		remove: (id: ComponentId) => Promise<Result<ComponentStatus>>;
+		status: (id: ComponentId) => Promise<Result<ComponentStatus>>;
 	};
 	files: {
 		/** Native file dialog; `paths` is empty when the user cancels. */
@@ -68,6 +78,17 @@ export const createDesktopApi = (transport: Transport): DesktopApi => {
 
 	return {
 		app: { info: () => call(CHANNELS.app.info, null) },
+		components: {
+			cancel: id => call(CHANNELS.components.cancel, { id }),
+			install: id => call(CHANNELS.components.install, { id }),
+			onProgress: listener =>
+				transport.subscribe(PUSH_CHANNELS.components.progress, data => {
+					const parsed = componentProgressSchema.safeParse(data);
+					if (parsed.success) listener(parsed.data);
+				}),
+			remove: id => call(CHANNELS.components.remove, { id }),
+			status: id => call(CHANNELS.components.status, { id }),
+		},
 		files: {
 			pickFiles: options => call(CHANNELS.files.pickFiles, options),
 			pickFolder: () => call(CHANNELS.files.pickFolder, null),

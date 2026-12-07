@@ -1,0 +1,23 @@
+{
+  "name": "@kibo/components",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Optional components Kibo downloads only when the user asks (LibreOffice).",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./contract": "./src/contract.ts"
+  },
+  "scripts": {
+    "test": "bun test --pass-with-no-tests",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@kibo/core": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}

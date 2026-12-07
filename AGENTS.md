@@ -4,7 +4,7 @@ Rules for anyone (human or agent) changing this repo. They are rules, not sugges
 
 ## Project
 
-- Kibo is an open-source (MIT), local-first, fully offline desktop alternative to iLovePDF. Files never leave the user's machine and no feature needs a network.
+- Kibo is an open-source (MIT), local-first, fully offline desktop alternative to iLovePDF. Files never leave the user's machine. The network is used only to check for updates and to download an optional component the user asks for (`packages/components`); everything else works offline. The user never has to install anything outside the app.
 - Stack: Electron, TypeScript, React, Tailwind and shadcn/ui, all on Bun. There is no Vite and no dev server: Bun bundles the renderer (`apps/desktop/scripts/build-renderer.ts`, with `bun-plugin-tailwind`) into `apps/desktop/dist/renderer`, and Electron loads it from `app://kibo` in development and in production.
 - Planned tools: compress images (PNG, JPG and the other common formats), merge PDFs, split PDFs, convert Word, PowerPoint (and similar) to PDF, and compress other file types.
 - Optional local onboarding: the user's name and profile picture, kept locally. Do not add a database for it; use a small local settings file. Add `packages/database` (SQLite + Drizzle: tables, migrations, services) only when a feature really needs to persist structured data.
@@ -52,6 +52,7 @@ packages/
   core/        Shared types, zod schemas, `Result`/`DomainError` and update helpers used by every other package
   ipc/         IPC contract (channels, zod schemas), validated handler registration and the preload API factory
   files/       Output paths (suffix, never overwrites) and the allowed-paths guard
+  components/  Optional downloads the user asks for (LibreOffice): pinned official URL and checksum, kept in the app's data folder
   tasks/       Task runner (queue, progress, cancel) and the worker side that runs inside a `utilityProcess`
   settings/    The user's local settings (name, profile picture, language, theme) in a JSON file; no database
   i18n/        English and Spanish translations and locale helpers; the only place with i18n logic
