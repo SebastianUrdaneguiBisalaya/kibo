@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /** Everything that can cross a package or IPC boundary: plain, serializable data. */
-export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
+export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue | undefined };
 
 /** Why a call failed. `validation` is bad input; `internal` is a bug or an unexpected failure. */
 export const ERROR_CODES = ['validation', 'internal'] as const;

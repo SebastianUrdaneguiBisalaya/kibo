@@ -53,6 +53,7 @@ packages/
   ipc/         IPC contract (channels, zod schemas), validated handler registration and the preload API factory
   files/       Output paths (suffix, never overwrites) and the allowed-paths guard
   tasks/       Task runner (queue, progress, cancel) and the worker side that runs inside a `utilityProcess`
+  settings/    The user's local settings (name, profile picture, language, theme) in a JSON file; no database
   i18n/        English and Spanish translations and locale helpers; the only place with i18n logic
   ui/          shadcn/ui components, theme and styles; the only place components live
   image/       Image compression (PNG, JPG, WebP, ...)

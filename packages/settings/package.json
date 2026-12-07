@@ -1,0 +1,23 @@
+{
+  "name": "@kibo/settings",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local settings of the user (name, profile picture, language, theme) kept in a JSON file.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "bun test --pass-with-no-tests",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@kibo/core": "workspace:*",
+    "@kibo/i18n": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}

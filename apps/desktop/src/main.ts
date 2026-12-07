@@ -4,6 +4,7 @@ import path from 'node:path';
 import { createAllowedPaths } from '@kibo/files';
 import { resolveLocale, translate } from '@kibo/i18n';
 import { PUSH_CHANNELS } from '@kibo/ipc';
+import { createSettingsStore, type SettingsStore } from '@kibo/settings';
 import { createTaskRunner } from '@kibo/tasks';
 import { app, BrowserWindow, ipcMain, Menu, net, protocol, session, shell } from 'electron';
 import { autoUpdater } from 'electron-updater';
@@ -127,20 +128,26 @@ const createUpdates = (): UpdateService =>
 	});
 
 // Each task runs in its own utility process; the rest wait their turn. The window and a notification hear how it ends.
-const createTasks = () =>
+const createTasks = (settings: SettingsStore) =>
 	createTaskRunner({
 		maxConcurrent: Math.max(1, availableParallelism() - 1),
 		newId: randomUUID,
 		onEvent: event => {
 			for (const window of BrowserWindow.getAllWindows()) window.webContents.send(PUSH_CHANNELS.tasks.event, event);
 			if (event.type !== 'finished' || event.status === 'cancelled') return;
-			const locale = resolveLocale(app.getLocale());
-			notify({ body: translate(locale, event.status === 'done' ? 'notifications.taskDone' : 'notifications.taskFailed'), onClick: showMainWindow, title: 'Kibo' });
+			const key = event.status === 'done' ? 'notifications.taskDone' : 'notifications.taskFailed';
+			settings
+				.read()
+				.then(({ language }) => notify({ body: translate(language, key), onClick: showMainWindow, title: 'Kibo' }))
+				.catch((error: Error) => console.error('Failed to notify', error));
 		},
 		spawn: spawnElectronWorker(appPath('dist', 'task-worker.js')),
 	});
 
 const platform = (): 'darwin' | 'linux' | 'win32' => (process.platform === 'darwin' || process.platform === 'win32' ? process.platform : 'linux');
+
+// The same data folder in development and in the packaged app.
+app.setPath('userData', path.join(app.getPath('appData'), 'Kibo'));
 
 if (process.platform === 'win32') app.setAppUserModelId(APP_ID);
 
@@ -161,10 +168,11 @@ if (!app.requestSingleInstanceLock()) {
 		if (app.isPackaged && process.platform !== 'darwin') Menu.setApplicationMenu(null);
 		if (!app.isPackaged && process.platform === 'darwin') app.dock?.setIcon(appPath('public', 'kibo-icon.png'));
 
+		const settings = createSettingsStore({ defaultLanguage: resolveLocale(app.getLocale()), dir: app.getPath('userData') });
 		updates = createUpdates();
 		registerIpc(
 			{ ipc: { handle: (channel, listener) => ipcMain.handle(channel, (event, payload) => listener(event, payload)) }, isTrusted: isTrustedUrl },
-			{ allowedPaths: createAllowedPaths(), info: { name: app.getName(), platform: platform(), version: app.getVersion() }, tasks: createTasks(), updates }
+			{ allowedPaths: createAllowedPaths(), info: { name: app.getName(), platform: platform(), version: app.getVersion() }, settings, tasks: createTasks(settings), updates }
 		);
 
 		createMainWindow();
