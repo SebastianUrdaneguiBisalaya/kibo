@@ -1,0 +1,22 @@
+{
+  "name": "@kibo/ipc",
+  "version": "0.1.0",
+  "private": true,
+  "description": "IPC contract between the Kibo desktop main process and its renderer.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "bun test --pass-with-no-tests",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@kibo/core": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}

@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help install dev-desktop dev-www build dist-mac dist-win dist-linux verify-fuses add-ui test typecheck lint format check clean
+.PHONY: help install dev-desktop dev-www build build-renderer dist-mac dist-win dist-linux verify-fuses add-ui test typecheck lint format check clean
 
 help: ## List available targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -15,6 +15,9 @@ dev-www: ## Run the landing page (Next dev server)
 
 build: ## Build every workspace
 	bun run build
+
+build-renderer: ## Bundle the desktop renderer (React + Tailwind) with Bun
+	bun run --filter @kibo/desktop build:renderer
 
 dist-mac: ## Package the desktop app for macOS
 	bun run --filter @kibo/desktop dist:mac
