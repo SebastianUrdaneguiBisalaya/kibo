@@ -28,8 +28,8 @@ export const SettingsDialog = () => {
 
 	return (
 		<Dialog>
-			<DialogTrigger render={<Button aria-label={t('shell.openSettings')} size='icon' variant='outline' />}>
-				<SettingsIcon />
+			<DialogTrigger render={<Button aria-label={t('shell.openSettings')} size='icon' variant='ghost' />}>
+				<SettingsIcon className='size-5' />
 			</DialogTrigger>
 			<DialogContent className='max-h-[85vh] overflow-y-auto sm:max-w-2xl' showCloseButton={false}>
 				<div className='flex items-center justify-between'>
