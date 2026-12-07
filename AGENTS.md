@@ -1,0 +1,106 @@
+# AGENTS.md
+
+Rules for anyone (human or agent) changing this repo. They are rules, not suggestions.
+
+## Project
+
+- Kibo is an open-source (MIT), local-first, fully offline desktop alternative to iLovePDF. Files never leave the user's machine and no feature needs a network.
+- Stack: Electron, TypeScript, React, Tailwind and shadcn/ui, all on Bun.
+- Planned tools: compress images (PNG, JPG and the other common formats), merge PDFs, split PDFs, convert Word, PowerPoint (and similar) to PDF, and compress other file types.
+- Optional local onboarding: the user's name and profile picture, kept locally. Do not add a database for it; use a small local settings file. Add `packages/database` (SQLite + Drizzle: tables, migrations, services) only when a feature really needs to persist structured data.
+- Documentation, code comments, JSDoc, commit messages, issues and PRs are written in English. Only the chat with the maintainer may be in Spanish.
+- Use Bun only: `bun install`, `bun run`, `bunx`. Never npm, yarn or pnpm.
+- Third-party libraries first: do not reinvent the wheel. Before writing file-processing logic, look for a maintained library and propose it to the maintainer.
+- Verify every change with `bun run check`, `bun run typecheck` and `bun run test`.
+- Git hooks (Husky) enforce this: `pre-commit` runs Biome on staged files, `pre-push` runs the typecheck and the tests. Never bypass them with `--no-verify`.
+
+## Workflow: issue → branch → PR
+
+**Use the `github` skill** (`.claude/skills/github`) every time the maintainer asks for an issue, a commit, a branch, a push or a pull request. It holds the templates, the commit conventions and the allowed `gh` commands.
+
+- Create issues only with its `scripts/create-issue.sh` and PRs only with `scripts/create-pr.sh`, never with raw `gh issue create` / `gh pr create`.
+- One branch per issue, named `type/<issue-number>-short-title`, created from an updated `main`.
+- Never merge: no `gh pr merge`, no `git merge` into `main`, no push to `main`, no force push. Only the maintainer merges.
+- No AI attribution in commits, issues or PRs (no `Co-Authored-By`, no "Generated with ...").
+- Do not start work without an issue.
+- Use the app or package as the commit scope, for example `feat(pdf): merge documents`.
+
+## Monorepo
+
+- Workspaces: `apps/*` and `packages/*`. Shared dependency versions go in the root `catalog` and are referenced as `"catalog:"`.
+- There is a single `node_modules`, at the repo root (`bunfig.toml` sets `linker = "hoisted"`). Never commit or keep a `node_modules` inside an app or package.
+- There is a single Biome config, `biome.json` at the root. Apps and packages must not have their own `biome.json`.
+- Every app and package has a `tsconfig.json` that extends `../../tsconfig.base.json` and only adds what is specific to it. Never copy the shared options.
+- Every `package.json` is private, `"license": "MIT"`, `"type": "module"`, and named `@kibo/<name>`.
+- Packages ship TypeScript source with no build step: `"exports": { ".": "./src/index.ts" }`. Consumers compile them.
+- Dependency direction: `apps/*` → `packages/*`. Packages never import from apps. `packages/core` imports no Electron, React or Node-only APIs.
+- Do not touch `apps/www` (landing page) unless an issue asks for it.
+
+## Structure
+
+```
+apps/
+  desktop/     Electron app: main process, preload, renderer, electron-builder config
+  www/         Landing page (Next.js). Out of scope for now.
+packages/
+  core/        Shared types, zod schemas, errors and ports used by every other package
+  i18n/        English and Spanish translations and locale helpers; the only place with i18n logic
+  ui/          shadcn/ui components, theme and styles; the only place components live
+  image/       Image compression (PNG, JPG, WebP, ...)
+  pdf/         Merge, split and compress PDFs
+  office/      Word, PowerPoint and similar to PDF
+  database/    (only if needed) SQLite + Drizzle: tables, migrations, services
+```
+
+- Each piece of business logic lives in its own package under `packages/`, never inside an app. The app only wires packages together through IPC.
+- Create a package only for a distinct responsibility. Shared code goes in `packages/core`.
+- Use kebab-case file names, named exports only (no default exports unless a framework requires one), and import a package only from its public `index.ts`.
+- Internationalization: English and Spanish only, with all logic in `packages/i18n`. Backend packages never produce user-facing text: they return error keys and the UI translates them.
+- UI: use shadcn components from `packages/ui`. List `packages/ui/src/components` before building UI and reuse what exists. Add components with `bunx --bun shadcn@latest add <name>` run in `packages/ui`; do not edit generated components by hand.
+
+## TypeScript checklist
+
+- [ ] No `any`, `unknown` or `never` in written code. Model data with precise types, unions, generics and zod schemas. (Biome enforces `noExplicitAny`.)
+- [ ] No `as` assertions to silence the compiler and no `!` non-null assertions; narrow with checks instead.
+- [ ] `strict` stays on; all shared options live in `tsconfig.base.json`.
+- [ ] Erasable syntax only: no `enum`, `namespace` or parameter properties. Use `as const` objects and union types.
+- [ ] `import type` for type-only imports (`verbatimModuleSyntax`).
+- [ ] Validate external data (IPC payloads, files, settings) at the boundary with zod, derive types from the schemas, then trust the types inside.
+- [ ] Return errors as plain serializable data (`{ code, key, ... }`); do not throw raw errors across package or IPC boundaries.
+- [ ] Prefer `const`, immutable data and small pure functions; no default exports.
+- [ ] Use `satisfies` for typed literals.
+- [ ] Exported functions have JSDoc in English that says what they do and what they return.
+
+## Electron
+
+- Keep `contextIsolation: true`, `sandbox: true`, `nodeIntegration: false` and `webSecurity: true`. Never relax them.
+- All file work (reading, processing, writing) happens in the main process or a `utilityProcess`, never in the renderer. Move heavy work off the main thread so the window never freezes.
+- Everything the renderer needs travels over IPC. Use only `ipcRenderer.invoke` and `ipcMain.handle`; never `send`/`sendSync` for request/response.
+- Name channels `domain:action`, for example `pdf:merge`. One handler per channel.
+- The preload exposes small typed functions with `contextBridge`. Never expose `ipcRenderer`, Node modules or a generic `invoke(channel, ...)`.
+- In every handler, check `event.senderFrame.url` against the trusted origin and validate the payload with zod. Pass only plain serializable data and return results instead of throwing.
+- Load only the packaged app or the dev server. Send every other URL to `shell.openExternal` through `setWindowOpenHandler` and `will-navigate`.
+- Deny permission requests by default (`setPermissionRequestHandler`, `setPermissionCheckHandler`).
+- Set a strict Content-Security-Policy. Never load remote scripts and never use `eval` or `new Function`.
+- Let the user pick files and folders with the native dialogs; never accept arbitrary paths from the renderer without validating them.
+- Enable Electron Fuses in release builds: `RunAsNode` and `EnableNodeOptionsEnvironmentVariable` off, `OnlyLoadAppFromAsar` on. `bun run --filter @kibo/desktop verify:fuses` checks the packaged app.
+- Use native notifications (`Notification`) to tell the user a task finished (compressed, saved). No tray or menu bar.
+- Keep Electron on a supported major version.
+
+## Release
+
+- Releases are built by `.github/workflows/release.yml` when a `v*` tag matching `apps/desktop/package.json` is pushed. It packages macOS, Windows and Linux and creates a draft GitHub Release.
+- Builds are ad-hoc signed only (`mac.identity: "-"`): there is no Apple Developer or Play Store account. Do not add notarization or signing certificates.
+- Auto-update uses `electron-updater` where ad-hoc signing allows it; on macOS the app should point the user at the new download instead.
+
+## Testing
+
+- Use `bun test` only (`import { describe, expect, test } from 'bun:test'`). Do not add Jest, Vitest, Playwright, Puppeteer or similar.
+- Test only the services in `packages/*`, and only the relevant functions. Never test the frontend or components; the maintainer tests the UI by hand.
+- Colocate tests as `*.test.ts` next to the code.
+- Every time you finish a function, propose which tests are the most relevant and which are not worth it, then wait for the maintainer to say which to write. Do not write tests that were not approved.
+- Test behavior, not implementation. No snapshot tests for logic. Every bug fix comes with a test that fails without the fix.
+
+## Makefile
+
+- Every command used in this repo has a target in the `Makefile`. When you add a script, add its target in the same PR. Run `make help` to list them.
