@@ -1,6 +1,6 @@
 import type { ComponentStore } from '@kibo/components';
 import { fail, ok, type Result } from '@kibo/core';
-import { type AllowedPaths, disallowedPaths } from '@kibo/files';
+import { type AllowedPaths, allowDroppedFiles, disallowedPaths } from '@kibo/files';
 import type { FileInfo } from '@kibo/files/contract';
 import { IMAGE_COMPRESS_KIND } from '@kibo/image/contract';
 import { CHANNELS, type HandlerContext, handleRequest } from '@kibo/ipc';
@@ -32,6 +32,7 @@ export const registerIpc = (context: HandlerContext, { allowedPaths, components,
 	handleRequest(context, CHANNELS.components.install, ({ id }) => components.install(id));
 	handleRequest(context, CHANNELS.components.cancel, ({ id }) => Promise.resolve(ok(components.cancel(id))));
 	handleRequest(context, CHANNELS.components.remove, ({ id }) => components.remove(id));
+	handleRequest(context, CHANNELS.files.allowDropped, async ({ paths }) => ok({ paths: await allowDroppedFiles(allowedPaths, paths) }));
 	handleRequest(context, CHANNELS.files.info, async ({ paths }) => {
 		const refused = disallowedPaths(allowedPaths, { files: paths, folder: null });
 		if (refused.length > 0) return fail('validation', 'file.notAllowed', { detail: `Not picked by the user: ${refused.join(', ')}`, field: 'paths' });

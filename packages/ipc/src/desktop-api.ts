@@ -24,6 +24,8 @@ export type DesktopApi = {
 		status: (id: ComponentId) => Promise<Result<ComponentStatus>>;
 	};
 	files: {
+		/** Allows files dropped on the window and returns their paths; folders are left out. */
+		drop: (files: File[]) => Promise<Result<{ paths: string[] }>>;
 		/** Every path must be a picked file or a task output. */
 		info: (paths: string[]) => Promise<Result<{ files: FileInfo[] }>>;
 		/** Native file dialog; `paths` is empty when the user cancels. */
@@ -72,6 +74,8 @@ export type DesktopApi = {
 /** How the preload reaches the main process; `ipcRenderer.invoke` and `ipcRenderer.on` fit it. */
 export type Transport = {
 	invoke: (channel: string, payload: JsonValue) => Promise<JsonValue>;
+	/** The path on disk of a `File` the user gave the page; empty for one made by a script. `webUtils.getPathForFile` fits it. */
+	pathForFile: (file: File) => string;
 	subscribe: (channel: string, listener: (data: JsonValue) => void) => () => void;
 };
 
@@ -99,6 +103,8 @@ export const createDesktopApi = (transport: Transport): DesktopApi => {
 			status: id => call(CHANNELS.components.status, { id }),
 		},
 		files: {
+			// The renderer hands over `File` objects, never path strings, so it cannot allow a path it made up.
+			drop: files => call(CHANNELS.files.allowDropped, { paths: files.map(file => transport.pathForFile(file)).filter(path => path !== '') }),
 			info: paths => call(CHANNELS.files.info, { paths }),
 			pickFiles: options => call(CHANNELS.files.pickFiles, options),
 			pickFolder: () => call(CHANNELS.files.pickFolder, null),

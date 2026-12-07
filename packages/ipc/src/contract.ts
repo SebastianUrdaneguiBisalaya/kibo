@@ -38,6 +38,8 @@ export const CHANNELS = {
 		status: channel('components:status', z.object({ id: componentIdSchema }), componentStatusSchema),
 	},
 	files: {
+		/** Records files dropped on the window. Only the preload calls it, with paths it read from real `File` objects. */
+		allowDropped: channel('files:allow-dropped', z.object({ paths: z.array(z.string()) }), z.object({ paths: z.array(z.string()) })),
 		/** Name, size and PDF page count of files the user picked or a task created. */
 		info: channel('files:info', z.object({ paths: z.array(z.string()).min(1) }), z.object({ files: z.array(fileInfoSchema) })),
 		/** Opens the native file dialog. Only the files it returns can be used by tasks. */
