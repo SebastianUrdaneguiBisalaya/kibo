@@ -3,7 +3,7 @@ import { appUpdateStatusSchema, type JsonValue } from '@kibo/core';
 import { fileInfoSchema, thumbnailSchema, thumbnailsInputSchema } from '@kibo/files/contract';
 import { compressImagesInputSchema } from '@kibo/image/contract';
 import { convertToPdfInputSchema } from '@kibo/office/contract';
-import { compressPdfsInputSchema, mergePdfsInputSchema, pdfFromImagesInputSchema, pdfToImagesInputSchema, splitPdfInputSchema } from '@kibo/pdf/contract';
+import { compressPdfsInputSchema, mergePdfsInputSchema, organizePdfInputSchema, pdfFromImagesInputSchema, pdfToImagesInputSchema, splitPdfInputSchema } from '@kibo/pdf/contract';
 import { settingsPatchSchema, settingsSchema } from '@kibo/settings';
 import { z } from 'zod';
 
@@ -66,6 +66,8 @@ export const CHANNELS = {
 		fromImages: channel('pdf:from-images', pdfFromImagesInputSchema, z.object({ taskId: z.string() })),
 		/** Starts merging the picked PDFs, in the given order, into one; progress arrives as task events. */
 		merge: channel('pdf:merge', mergePdfsInputSchema, z.object({ taskId: z.string() })),
+		/** Starts saving the chosen pages of the picked PDF, in order and turned; progress arrives as task events. */
+		organize: channel('pdf:organize', organizePdfInputSchema, z.object({ taskId: z.string() })),
 		/** Starts splitting the picked PDF into one file per page range; progress arrives as task events. */
 		split: channel('pdf:split', splitPdfInputSchema, z.object({ taskId: z.string() })),
 		/** Starts saving every page of the picked PDFs as an image; progress arrives as task events. */

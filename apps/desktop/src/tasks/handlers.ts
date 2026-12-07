@@ -3,9 +3,11 @@ import { convertToPdfTask, OFFICE_CONVERT_KIND } from '@kibo/office';
 import {
 	compressPdfsTask,
 	mergePdfsTask,
+	organizePdfTask,
 	PDF_COMPRESS_KIND,
 	PDF_FROM_IMAGES_KIND,
 	PDF_MERGE_KIND,
+	PDF_ORGANIZE_KIND,
 	PDF_SPLIT_KIND,
 	PDF_TO_IMAGES_KIND,
 	pdfFromImagesTask,
@@ -24,6 +26,7 @@ export const handlers: Record<string, TaskHandler> = {
 	[PDF_COMPRESS_KIND]: compressPdfsTask,
 	[PDF_FROM_IMAGES_KIND]: pdfFromImagesTask,
 	[PDF_MERGE_KIND]: mergePdfsTask,
+	[PDF_ORGANIZE_KIND]: organizePdfTask,
 	[PDF_SPLIT_KIND]: splitPdfTask,
 	[PDF_TO_IMAGES_KIND]: pdfToImagesTask,
 };

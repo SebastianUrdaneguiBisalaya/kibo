@@ -24,6 +24,7 @@ An open-source, local-first desktop alternative to iLovePDF for macOS and Window
 | **Compress PDF**      | PDF                            | Recompresses the images inside                   |
 | **PDF to images**     | PDF                            | A JPG or PNG per page                            |
 | **Merge PDF**         | PDF                            | One file, with the pages in the order you choose |
+| **Organize PDF**      | PDF                            | Pages rotated, deleted, reordered or extracted   |
 | **Split PDF**         | PDF                            | One file per page range                          |
 | **Word to PDF**       | DOC, DOCX                      | PDF (needs LibreOffice)                          |
 | **PowerPoint to PDF** | PPT, PPTX                      | PDF (needs LibreOffice)                          |

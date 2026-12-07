@@ -13,11 +13,13 @@ type EditorLayoutProps = {
 	hint: string;
 	issue: Issue | null;
 	onBack: () => void;
+	/** A second way to finish, beside the main one. */
+	secondary?: { disabled: boolean; label: string; run: () => void };
 	title: string;
 };
 
 /** What the merge and split screens share: title, way back, output folder, action and error. */
-export const EditorLayout = ({ action, children, folder, hint, issue, onBack, title }: EditorLayoutProps) => {
+export const EditorLayout = ({ action, children, folder, hint, issue, onBack, secondary, title }: EditorLayoutProps) => {
 	const t = useTranslate();
 	const translateIssue = useTranslateIssue();
 
@@ -34,6 +36,11 @@ export const EditorLayout = ({ action, children, folder, hint, issue, onBack, ti
 			</div>
 			<div className='flex items-center justify-end gap-6'>
 				<OutputFolderField onChange={folder.onChange} value={folder.value} />
+				{secondary !== undefined && (
+					<Button disabled={secondary.disabled} onClick={secondary.run} variant='outline'>
+						{secondary.label}
+					</Button>
+				)}
 				<Button disabled={action.disabled} onClick={action.run}>
 					{action.label}
 				</Button>
