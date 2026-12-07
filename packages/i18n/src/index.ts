@@ -10,4 +10,4 @@ export const resolveLocale = (tag: string): Locale => {
 	return isLocale(language) ? language : DEFAULT_LOCALE;
 };
 
-export { type MessageKey, translate } from './messages';
+export { type MessageKey, translate, translateIssue } from './messages';
