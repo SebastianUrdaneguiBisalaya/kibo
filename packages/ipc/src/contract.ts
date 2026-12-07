@@ -1,5 +1,6 @@
 import { componentIdSchema, componentStatusSchema } from '@kibo/components/contract';
 import { appUpdateStatusSchema, type JsonValue } from '@kibo/core';
+import { fileInfoSchema } from '@kibo/files/contract';
 import { compressImagesInputSchema } from '@kibo/image/contract';
 import { convertToPdfInputSchema } from '@kibo/office/contract';
 import { compressPdfsInputSchema, mergePdfsInputSchema, splitPdfInputSchema } from '@kibo/pdf/contract';
@@ -37,10 +38,14 @@ export const CHANNELS = {
 		status: channel('components:status', z.object({ id: componentIdSchema }), componentStatusSchema),
 	},
 	files: {
+		/** Name, size and PDF page count of files the user picked or a task created. */
+		info: channel('files:info', z.object({ paths: z.array(z.string()).min(1) }), z.object({ files: z.array(fileInfoSchema) })),
 		/** Opens the native file dialog. Only the files it returns can be used by tasks. */
 		pickFiles: channel('files:pick-files', z.object({ extensions: z.array(z.string()), multiple: z.boolean() }), z.object({ paths: z.array(z.string()) })),
 		/** Opens the native folder dialog; `path` is null when the user cancels. */
 		pickFolder: channel('files:pick-folder', z.null(), z.object({ path: z.string().nullable() })),
+		/** Opens the folder of a picked or created file in the system file manager, with the file selected. */
+		showInFolder: channel('files:show-in-folder', z.object({ path: z.string() }), z.null()),
 	},
 	image: {
 		/** Starts compressing PNG, JPG, WebP, AVIF and GIF files, and optimizes SVG files, picked with the file dialog; progress arrives as task events. */

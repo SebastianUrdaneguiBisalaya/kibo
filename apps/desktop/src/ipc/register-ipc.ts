@@ -1,6 +1,7 @@
 import type { ComponentStore } from '@kibo/components';
-import { fail, ok } from '@kibo/core';
+import { fail, ok, type Result } from '@kibo/core';
 import { type AllowedPaths, disallowedPaths } from '@kibo/files';
+import type { FileInfo } from '@kibo/files/contract';
 import { IMAGE_COMPRESS_KIND } from '@kibo/image/contract';
 import { CHANNELS, type HandlerContext, handleRequest } from '@kibo/ipc';
 import { OFFICE_CONVERT_KIND } from '@kibo/office/contract';
@@ -12,15 +13,36 @@ import type { UpdateService } from '../updates/update-service';
 
 export type AppInfoSource = { name: string; platform: 'darwin' | 'win32'; version: string };
 
-type Services = { allowedPaths: AllowedPaths; components: ComponentStore; info: AppInfoSource; settings: SettingsStore; tasks: TaskRunner; tempDir: string; updates: UpdateService };
+type Services = {
+	allowedPaths: AllowedPaths;
+	components: ComponentStore;
+	readFileInfo: (paths: string[]) => Promise<Result<FileInfo[]>>;
+	showInFolder: (path: string) => void;
+	info: AppInfoSource;
+	settings: SettingsStore;
+	tasks: TaskRunner;
+	tempDir: string;
+	updates: UpdateService;
+};
 
 /** Connects every IPC channel to its service. Handlers only call into packages and services; no logic lives here. */
-export const registerIpc = (context: HandlerContext, { allowedPaths, components, info, settings, tasks, tempDir, updates }: Services): void => {
+export const registerIpc = (context: HandlerContext, { allowedPaths, components, readFileInfo, showInFolder, info, settings, tasks, tempDir, updates }: Services): void => {
 	handleRequest(context, CHANNELS.app.info, () => Promise.resolve(ok(info)));
 	handleRequest(context, CHANNELS.components.status, async ({ id }) => ok(await components.status(id)));
 	handleRequest(context, CHANNELS.components.install, ({ id }) => components.install(id));
 	handleRequest(context, CHANNELS.components.cancel, ({ id }) => Promise.resolve(ok(components.cancel(id))));
 	handleRequest(context, CHANNELS.components.remove, ({ id }) => components.remove(id));
+	handleRequest(context, CHANNELS.files.info, async ({ paths }) => {
+		const refused = disallowedPaths(allowedPaths, { files: paths, folder: null });
+		if (refused.length > 0) return fail('validation', 'file.notAllowed', { detail: `Not picked by the user: ${refused.join(', ')}`, field: 'paths' });
+		const result = await readFileInfo(paths);
+		return result.ok ? ok({ files: result.value }) : result;
+	});
+	handleRequest(context, CHANNELS.files.showInFolder, ({ path }) => {
+		if (!allowedPaths.isAllowedFile(path)) return Promise.resolve(fail('validation', 'file.notAllowed', { detail: `"${path}" was not picked or created`, field: 'path' }));
+		showInFolder(path);
+		return Promise.resolve(ok(null));
+	});
 	handleRequest(context, CHANNELS.files.pickFiles, async options => ok({ paths: await pickFiles(allowedPaths, options) }));
 	handleRequest(context, CHANNELS.files.pickFolder, async () => ok({ path: await pickFolder(allowedPaths) }));
 	handleRequest(context, CHANNELS.image.compress, input => {

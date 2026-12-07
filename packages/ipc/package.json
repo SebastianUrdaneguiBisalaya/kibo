@@ -15,6 +15,7 @@
   "dependencies": {
     "@kibo/components": "workspace:*",
     "@kibo/core": "workspace:*",
+    "@kibo/files": "workspace:*",
     "@kibo/image": "workspace:*",
     "@kibo/office": "workspace:*",
     "@kibo/pdf": "workspace:*",

@@ -86,6 +86,10 @@
     "packages/files": {
       "name": "@kibo/files",
       "version": "0.1.0",
+      "dependencies": {
+        "@kibo/core": "workspace:*",
+        "zod": "catalog:",
+      },
       "devDependencies": {
         "typescript": "catalog:",
       },
@@ -118,6 +122,7 @@
       "dependencies": {
         "@kibo/components": "workspace:*",
         "@kibo/core": "workspace:*",
+        "@kibo/files": "workspace:*",
         "@kibo/image": "workspace:*",
         "@kibo/office": "workspace:*",
         "@kibo/pdf": "workspace:*",

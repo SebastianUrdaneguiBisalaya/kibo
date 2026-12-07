@@ -15,6 +15,7 @@ export {
 	type SplitPdfInput,
 	splitPdfInputSchema,
 } from './contract';
+export { countPdfPages } from './count-pages';
 export { type MergedPdf, mergePdfs } from './merge';
 export { type SplitPart, splitPdf } from './split';
 export { compressPdfsTask, mergePdfsTask, splitPdfTask } from './task';
