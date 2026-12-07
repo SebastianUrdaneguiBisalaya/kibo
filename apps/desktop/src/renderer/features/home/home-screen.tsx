@@ -6,5 +6,5 @@ export const HomeScreen = () => {
 	const name = useSettings(state => state.settings?.name ?? '');
 	const t = useTranslate();
 
-	return <h1 className='max-w-xl font-heading text-3xl font-semibold'>{name === '' ? t('shell.greeting') : t('shell.greetingNamed', { name })}</h1>;
+	return <h1 className='max-w-xl font-heading text-3xl font-semibold'>{t('shell.greeting', { name })}</h1>;
 };
