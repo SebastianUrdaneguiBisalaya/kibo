@@ -23,6 +23,16 @@ export type AppInfo = z.output<typeof appInfoSchema>;
  */
 export const CHANNELS = {
 	app: { info: channel('app:info', z.null(), appInfoSchema) },
+	files: {
+		/** Opens the native file dialog. Only the files it returns can be used by tasks. */
+		pickFiles: channel('files:pick-files', z.object({ extensions: z.array(z.string()), multiple: z.boolean() }), z.object({ paths: z.array(z.string()) })),
+		/** Opens the native folder dialog; `path` is null when the user cancels. */
+		pickFolder: channel('files:pick-folder', z.null(), z.object({ path: z.string().nullable() })),
+	},
+	tasks: {
+		/** Stops a queued or running task; false when it already ended. */
+		cancel: channel('tasks:cancel', z.object({ taskId: z.string() }), z.boolean()),
+	},
 	updates: {
 		check: channel('updates:check', z.null(), appUpdateStatusSchema),
 		install: channel('updates:install', z.null(), z.null()),
@@ -32,5 +42,6 @@ export const CHANNELS = {
 
 /** Channels the main process pushes to the renderer. */
 export const PUSH_CHANNELS = {
+	tasks: { event: 'tasks:event' },
 	updates: { status: 'updates:status-changed' },
 } as const;

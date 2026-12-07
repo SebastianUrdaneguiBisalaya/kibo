@@ -1,0 +1,22 @@
+{
+  "name": "@kibo/tasks",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Runs file tasks away from the window: queue, progress, cancellation and the worker side.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "bun test --pass-with-no-tests",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@kibo/core": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}

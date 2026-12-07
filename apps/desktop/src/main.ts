@@ -1,11 +1,18 @@
+import { randomUUID } from 'node:crypto';
+import { availableParallelism } from 'node:os';
 import path from 'node:path';
+import { createAllowedPaths } from '@kibo/files';
+import { resolveLocale, translate } from '@kibo/i18n';
 import { PUSH_CHANNELS } from '@kibo/ipc';
+import { createTaskRunner } from '@kibo/tasks';
 import { app, BrowserWindow, ipcMain, Menu, net, protocol, session, shell } from 'electron';
 import { autoUpdater } from 'electron-updater';
 import { z } from 'zod';
 import { APP_ORIGIN, appScheme, handleAppProtocol, isTrustedUrl } from './app-protocol.js';
 import { openExternalUrl } from './external-links.js';
 import { registerIpc } from './ipc/register-ipc.js';
+import { notify } from './notifications.js';
+import { spawnElectronWorker } from './tasks/electron-worker.js';
 import { fetchLatestRelease, type ReleaseFetch } from './updates/latest-release.js';
 import { createUpdateService, type Downloader, type UpdateService, type UpdateStrategy } from './updates/update-service.js';
 import { loadWindowState, trackWindowState, windowOptions } from './window-state.js';
@@ -119,6 +126,20 @@ const createUpdates = (): UpdateService =>
 		strategy: updateStrategy(),
 	});
 
+// Each task runs in its own utility process; the rest wait their turn. The window and a notification hear how it ends.
+const createTasks = () =>
+	createTaskRunner({
+		maxConcurrent: Math.max(1, availableParallelism() - 1),
+		newId: randomUUID,
+		onEvent: event => {
+			for (const window of BrowserWindow.getAllWindows()) window.webContents.send(PUSH_CHANNELS.tasks.event, event);
+			if (event.type !== 'finished' || event.status === 'cancelled') return;
+			const locale = resolveLocale(app.getLocale());
+			notify({ body: translate(locale, event.status === 'done' ? 'notifications.taskDone' : 'notifications.taskFailed'), onClick: showMainWindow, title: 'Kibo' });
+		},
+		spawn: spawnElectronWorker(appPath('dist', 'task-worker.js')),
+	});
+
 const platform = (): 'darwin' | 'linux' | 'win32' => (process.platform === 'darwin' || process.platform === 'win32' ? process.platform : 'linux');
 
 if (process.platform === 'win32') app.setAppUserModelId(APP_ID);
@@ -143,7 +164,7 @@ if (!app.requestSingleInstanceLock()) {
 		updates = createUpdates();
 		registerIpc(
 			{ ipc: { handle: (channel, listener) => ipcMain.handle(channel, (event, payload) => listener(event, payload)) }, isTrusted: isTrustedUrl },
-			{ info: { name: app.getName(), platform: platform(), version: app.getVersion() }, updates }
+			{ allowedPaths: createAllowedPaths(), info: { name: app.getName(), platform: platform(), version: app.getVersion() }, tasks: createTasks(), updates }
 		);
 
 		createMainWindow();

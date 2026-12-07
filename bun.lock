@@ -17,7 +17,10 @@
       "devDependencies": {
         "@electron/fuses": "1.8.0",
         "@kibo/core": "workspace:*",
+        "@kibo/files": "workspace:*",
+        "@kibo/i18n": "workspace:*",
         "@kibo/ipc": "workspace:*",
+        "@kibo/tasks": "workspace:*",
         "@kibo/ui": "workspace:*",
         "@types/node": "catalog:",
         "@types/react": "catalog:",
@@ -60,6 +63,13 @@
         "typescript": "catalog:",
       },
     },
+    "packages/files": {
+      "name": "@kibo/files",
+      "version": "0.1.0",
+      "devDependencies": {
+        "typescript": "catalog:",
+      },
+    },
     "packages/i18n": {
       "name": "@kibo/i18n",
       "version": "0.1.0",
@@ -69,6 +79,18 @@
     },
     "packages/ipc": {
       "name": "@kibo/ipc",
+      "version": "0.1.0",
+      "dependencies": {
+        "@kibo/core": "workspace:*",
+        "@kibo/tasks": "workspace:*",
+        "zod": "catalog:",
+      },
+      "devDependencies": {
+        "typescript": "catalog:",
+      },
+    },
+    "packages/tasks": {
+      "name": "@kibo/tasks",
       "version": "0.1.0",
       "dependencies": {
         "@kibo/core": "workspace:*",
@@ -315,9 +337,13 @@
 
     "@kibo/desktop": ["@kibo/desktop@workspace:apps/desktop"],
 
+    "@kibo/files": ["@kibo/files@workspace:packages/files"],
+
     "@kibo/i18n": ["@kibo/i18n@workspace:packages/i18n"],
 
     "@kibo/ipc": ["@kibo/ipc@workspace:packages/ipc"],
+
+    "@kibo/tasks": ["@kibo/tasks@workspace:packages/tasks"],
 
     "@kibo/ui": ["@kibo/ui@workspace:packages/ui"],
 

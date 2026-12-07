@@ -1,0 +1,27 @@
+import { domainErrorSchema, type JsonValue } from '@kibo/core';
+import { z } from 'zod';
+
+/** What a finished task produced: the files it created. */
+export const taskOutputSchema = z.object({ outputs: z.array(z.string()) });
+export type TaskOutput = z.output<typeof taskOutputSchema>;
+
+/** Main process → worker: which task to run and its (already validated) input. */
+export const taskRequestSchema = z.object({ input: z.json(), kind: z.string().min(1) });
+export type TaskRequest = { input: JsonValue; kind: string };
+
+/** Worker → main process. */
+export const workerMessageSchema = z.discriminatedUnion('type', [
+	z.object({ done: z.number().int().nonnegative(), total: z.number().int().positive(), type: z.literal('progress') }),
+	z.object({ outputs: z.array(z.string()), type: z.literal('done') }),
+	z.object({ error: domainErrorSchema, type: z.literal('failed') }),
+]);
+export type WorkerMessage = z.output<typeof workerMessageSchema>;
+
+export const TASK_STATUSES = ['done', 'failed', 'cancelled'] as const;
+
+/** Main process → renderer: how a task is going and how it ended. */
+export const taskEventSchema = z.discriminatedUnion('type', [
+	z.object({ done: z.number().int().nonnegative(), taskId: z.string(), total: z.number().int().positive(), type: z.literal('progress') }),
+	z.object({ error: domainErrorSchema.nullable(), outputs: z.array(z.string()), status: z.enum(TASK_STATUSES), taskId: z.string(), type: z.literal('finished') }),
+]);
+export type TaskEvent = z.output<typeof taskEventSchema>;
