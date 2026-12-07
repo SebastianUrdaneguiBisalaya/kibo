@@ -1,8 +1,13 @@
+export { type CompressedPdf, compressPdf } from './compress';
 export {
+	COMPRESSED_SUFFIX,
+	type CompressPdfsInput,
+	compressPdfsInputSchema,
 	MERGED_SUFFIX,
 	type MergePdfsInput,
 	mergePdfsInputSchema,
 	type PageRange,
+	PDF_COMPRESS_KIND,
 	PDF_MERGE_KIND,
 	PDF_SPLIT_KIND,
 	pageRangeSchema,
@@ -12,4 +17,4 @@ export {
 } from './contract';
 export { type MergedPdf, mergePdfs } from './merge';
 export { type SplitPart, splitPdf } from './split';
-export { mergePdfsTask, splitPdfTask } from './task';
+export { compressPdfsTask, mergePdfsTask, splitPdfTask } from './task';

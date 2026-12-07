@@ -1,7 +1,8 @@
-import { fail, parseWith } from '@kibo/core';
+import { fail, type Issue, parseWith } from '@kibo/core';
 import { outputPath } from '@kibo/files';
 import type { TaskHandler } from '@kibo/tasks';
-import { MERGED_SUFFIX, mergePdfsInputSchema, SPLIT_SUFFIX, splitPdfInputSchema } from './contract';
+import { compressPdf } from './compress';
+import { COMPRESSED_SUFFIX, compressPdfsInputSchema, MERGED_SUFFIX, mergePdfsInputSchema, SPLIT_SUFFIX, splitPdfInputSchema } from './contract';
 import { mergePdfs } from './merge';
 import { type SplitPart, splitPdf } from './split';
 
@@ -40,4 +41,30 @@ export const splitPdfTask: TaskHandler = async (rawInput, report) => {
 	if (!result.ok) return result;
 	report(1, 1);
 	return { ok: true, value: { issues: [], outputs: result.value.outputs } };
+};
+
+const NOT_SMALLER_KEY = 'pdf.notSmaller';
+
+/**
+ * Compresses several PDFs, one at a time (each is held in memory), saving each next to its original (or in the chosen
+ * folder) with the `-compressed` suffix. A file that fails, or that does not get smaller, is reported and the rest keep
+ * going; the task fails only when nothing was saved and something went wrong.
+ */
+export const compressPdfsTask: TaskHandler = async (rawInput, report) => {
+	const parsed = parseWith(compressPdfsInputSchema, rawInput);
+	if (!parsed.ok) return parsed;
+	const { outputDir, paths, quality } = parsed.value;
+
+	const outputs: string[] = [];
+	const issues: Issue[] = [];
+	for (const [index, input] of paths.entries()) {
+		const output = await outputPath({ input, outputDir: outputDir ?? undefined, suffix: COMPRESSED_SUFFIX });
+		const result = await compressPdf({ input, output, quality });
+		if (result.ok) outputs.push(result.value.output);
+		else issues.push(...result.error.issues);
+		report(index + 1, paths.length);
+	}
+
+	if (outputs.length === 0 && issues.some(issue => issue.key !== NOT_SMALLER_KEY)) return { error: { code: 'internal', issues }, ok: false };
+	return { ok: true, value: { issues, outputs } };
 };

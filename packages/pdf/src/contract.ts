@@ -31,3 +31,16 @@ export const splitPdfInputSchema = z.object({
 	ranges: z.array(pageRangeSchema).min(1),
 });
 export type SplitPdfInput = z.output<typeof splitPdfInputSchema>;
+
+/** The kind the main process passes to the task runner for compressing. */
+export const PDF_COMPRESS_KIND = 'pdf.compress';
+
+export const COMPRESSED_SUFFIX = '-compressed';
+
+export const compressPdfsInputSchema = z.object({
+	/** Folder to save in; null saves each result next to its original. */
+	outputDir: z.string().nullable(),
+	paths: z.array(z.string()).min(1),
+	quality: z.int().min(1).max(100),
+});
+export type CompressPdfsInput = z.output<typeof compressPdfsInputSchema>;

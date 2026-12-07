@@ -1,6 +1,6 @@
 import { appUpdateStatusSchema, type JsonValue } from '@kibo/core';
 import { compressImagesInputSchema } from '@kibo/image/contract';
-import { mergePdfsInputSchema, splitPdfInputSchema } from '@kibo/pdf/contract';
+import { compressPdfsInputSchema, mergePdfsInputSchema, splitPdfInputSchema } from '@kibo/pdf/contract';
 import { settingsPatchSchema, settingsSchema } from '@kibo/settings';
 import { z } from 'zod';
 
@@ -37,6 +37,8 @@ export const CHANNELS = {
 		compress: channel('image:compress', compressImagesInputSchema, z.object({ taskId: z.string() })),
 	},
 	pdf: {
+		/** Starts compressing the picked PDFs (their embedded images) one by one; progress arrives as task events. */
+		compress: channel('pdf:compress', compressPdfsInputSchema, z.object({ taskId: z.string() })),
 		/** Starts merging the picked PDFs, in the given order, into one; progress arrives as task events. */
 		merge: channel('pdf:merge', mergePdfsInputSchema, z.object({ taskId: z.string() })),
 		/** Starts splitting the picked PDF into one file per page range; progress arrives as task events. */
