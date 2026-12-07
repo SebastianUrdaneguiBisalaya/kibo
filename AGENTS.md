@@ -65,7 +65,7 @@ packages/
 
 - Each piece of business logic lives in its own package under `packages/`, never inside an app. `apps/desktop` only wires packages together: `src/ipc/register-ipc.ts` connects each channel to its service, and `src/preload.ts` only passes `ipcRenderer` to `createDesktopApi` from `@kibo/ipc`.
 - The renderer lives in `apps/desktop/src/renderer` (own `tsconfig.json` with DOM types). It reaches the main process only through `window.desktop`.
-- The renderer is organized by feature: `features/<name>/` holds what one feature needs, and `shared/` what several use (`layout/`, `hooks/`, `stores/`). Every screen uses the shared layout.
+- The renderer is organized by feature: `features/<name>/` holds what one feature needs, and `shared/` what several use (`layout/`, `hooks/`, `stores/`). Every screen of the app uses the shared layout; only the onboarding, shown once before it, does not.
 - Reuse before writing: logic or markup needed in more than one place becomes a single function, hook or component in `shared/`.
 - Create a package only for a distinct responsibility. Shared code goes in `packages/core`.
 - Use kebab-case file names, named exports only (no default exports unless a framework requires one), and import a package only from its public `index.ts`.
