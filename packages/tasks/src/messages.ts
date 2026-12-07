@@ -21,9 +21,21 @@ export type TaskOutput = z.output<typeof taskOutputSchema>;
 export const taskRequestSchema = z.object({ input: z.json(), kind: z.string().min(1) });
 export type TaskRequest = { input: JsonValue; kind: string };
 
+/**
+ * How one input file is going. A file with no report yet is waiting. `step` counts the steps done while it is
+ * `working`, and is null where the work has none (the UI shows a spinner).
+ */
+const fileProgressShape = {
+	file: z.string(),
+	state: z.enum(['working', 'done', 'failed']),
+	step: z.object({ done: z.int().nonnegative(), total: z.int().positive() }).nullable(),
+};
+export const fileProgressSchema = z.object(fileProgressShape);
+export type FileProgress = z.output<typeof fileProgressSchema>;
+
 /** Worker → main process. */
 export const workerMessageSchema = z.discriminatedUnion('type', [
-	z.object({ done: z.number().int().nonnegative(), total: z.number().int().positive(), type: z.literal('progress') }),
+	z.object({ ...fileProgressShape, type: z.literal('progress') }),
 	z.object({ issues: z.array(issueSchema), outputs: z.array(outputFileSchema), type: z.literal('done') }),
 	z.object({ error: domainErrorSchema, type: z.literal('failed') }),
 ]);
@@ -33,7 +45,7 @@ export const TASK_STATUSES = ['done', 'failed', 'cancelled'] as const;
 
 /** Main process → renderer: how a task is going and how it ended. */
 export const taskEventSchema = z.discriminatedUnion('type', [
-	z.object({ done: z.number().int().nonnegative(), taskId: z.string(), total: z.number().int().positive(), type: z.literal('progress') }),
+	z.object({ ...fileProgressShape, taskId: z.string(), type: z.literal('progress') }),
 	z.object({ error: domainErrorSchema.nullable(), issues: z.array(issueSchema), outputs: z.array(outputFileSchema), status: z.enum(TASK_STATUSES), taskId: z.string(), type: z.literal('finished') }),
 ]);
 export type TaskEvent = z.output<typeof taskEventSchema>;

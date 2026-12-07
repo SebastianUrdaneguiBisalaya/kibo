@@ -20,12 +20,13 @@ export const createConvertToPdfTask =
 
 		const outputs: OutputFile[] = [];
 		const issues: Issue[] = [];
-		for (const [index, input] of paths.entries()) {
+		for (const input of paths) {
+			report({ file: input, state: 'working', step: null });
 			const output = await outputPath({ extension: '.pdf', input, outputDir: outputDir ?? undefined, suffix: '' });
 			const result = await convertOfficeToPdf({ binary, input, output, run, tempDir });
 			if (result.ok) outputs.push(await describeOutput([input], result.value.output));
 			else issues.push(...result.error.issues);
-			report(index + 1, paths.length);
+			report({ file: input, state: result.ok ? 'done' : 'failed', step: null });
 		}
 
 		if (outputs.length === 0) return { error: { code: 'internal', issues }, ok: false };

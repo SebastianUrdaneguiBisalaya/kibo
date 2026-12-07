@@ -10,9 +10,10 @@ export type SplitPart = PageRange & { output: string };
  * `output`. Every range is checked before anything is written: a range that is backwards or goes past the last page
  * fails with the `pdf.invalidRange` issue and nothing is saved. A file that cannot be read as a PDF (corrupt or password
  * protected) fails with `pdf.invalidFile`. The library has no streaming mode, so the whole source PDF and each part
- * are held in memory. Returns the saved paths, in the order of `parts`.
+ * are held in memory. Returns the saved paths, in the order of `parts`;
+ * `onPart` is called with the number of parts saved so far.
  */
-export const splitPdf = async ({ input, parts }: { input: string; parts: SplitPart[] }): Promise<Result<{ outputs: string[] }>> => {
+export const splitPdf = async ({ input, onPart, parts }: { input: string; onPart?: (done: number) => void; parts: SplitPart[] }): Promise<Result<{ outputs: string[] }>> => {
 	let source: PDFDocument;
 	try {
 		source = await PDFDocument.load(await readFile(input));
@@ -39,6 +40,7 @@ export const splitPdf = async ({ input, parts }: { input: string; parts: SplitPa
 			}
 			await writeFile(output, await part.save());
 			outputs.push(output);
+			onPart?.(outputs.length);
 		}
 		return ok({ outputs });
 	} catch (error) {

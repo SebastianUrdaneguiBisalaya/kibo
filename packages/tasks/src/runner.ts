@@ -46,7 +46,7 @@ export const createTaskRunner = ({ maxConcurrent, newId, onEvent, spawn }: TaskR
 		running.set(id, worker);
 		worker.onMessage(message => {
 			if (!running.has(id)) return;
-			if (message.type === 'progress') onEvent({ done: message.done, taskId: id, total: message.total, type: 'progress' });
+			if (message.type === 'progress') onEvent({ file: message.file, state: message.state, step: message.step, taskId: id, type: 'progress' });
 			else if (message.type === 'done') finish(id, { error: null, issues: message.issues, outputs: message.outputs, status: 'done' });
 			else finish(id, { error: message.error, issues: [], outputs: [], status: 'failed' });
 		});

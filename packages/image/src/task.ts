@@ -19,13 +19,14 @@ export const compressImagesTask: TaskHandler = async (rawInput, report) => {
 
 	const outputs: OutputFile[] = [];
 	const issues: Issue[] = [];
-	let done = 0;
 	await mapLimit(paths, Math.min(4, Math.max(1, availableParallelism() - 1)), async input => {
+		report({ file: input, state: 'working', step: null });
 		const output = await outputPath({ input, outputDir: outputDir ?? undefined, suffix: COMPRESSED_SUFFIX });
 		const result = await compressImage({ input, output, quality });
 		if (result.ok) outputs.push(await describeOutput([input], result.value.output));
 		else issues.push(...result.error.issues);
-		report(++done, paths.length);
+		// Not getting smaller is not a failure of the file.
+		report({ file: input, state: result.ok || result.error.issues.every(issue => issue.key === NOT_SMALLER_KEY) ? 'done' : 'failed', step: null });
 	});
 
 	// Files that did not get smaller are only reported; the task fails when nothing was saved and something went wrong.

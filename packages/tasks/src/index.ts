@@ -1,5 +1,7 @@
 export { mapLimit } from './map-limit';
 export {
+	type FileProgress,
+	fileProgressSchema,
 	type OutputFile,
 	outputFileSchema,
 	TASK_STATUSES,
