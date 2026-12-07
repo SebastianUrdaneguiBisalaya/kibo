@@ -11,6 +11,8 @@ type LibreOfficeState = {
 	load: () => Promise<void>;
 	/** Null while nothing is being downloaded. */
 	progress: ComponentProgress | null;
+	/** Deletes the one Kibo downloaded. */
+	remove: () => Promise<void>;
 	status: ComponentStatus | null;
 };
 
@@ -35,5 +37,9 @@ export const useLibreOffice = create<LibreOfficeState>()((set, get) => ({
 		if (result.ok) set({ status: result.value });
 	},
 	progress: null,
+	remove: async () => {
+		const result = await window.desktop.components.remove('libreoffice');
+		set(result.ok ? { issue: null, status: result.value } : { issue: result.error.issues[0] ?? null });
+	},
 	status: null,
 }));

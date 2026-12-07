@@ -6,7 +6,7 @@ import { useStartTask } from '../../shared/hooks/use-start-task';
 import { useTranslate } from '../../shared/hooks/use-translate';
 import { useTranslateIssue } from '../../shared/hooks/use-translate-issue';
 import { useFiles } from '../../shared/stores/files-store';
-import { LibreOfficeDownload } from '../libreoffice/libreoffice-download';
+import { LibreOfficeCard } from '../libreoffice/libreoffice-card';
 import { useLibreOffice } from '../libreoffice/libreoffice-store';
 import { OutputFolderField } from './output-folder-field';
 import { QualityField } from './quality-field';
@@ -51,7 +51,7 @@ export const ToolOptions = ({ tool }: { tool: OptionsTool }) => {
 
 	return (
 		<section className='flex flex-col gap-4'>
-			{converts && office !== undefined && office !== 'installed' && <LibreOfficeDownload />}
+			{converts && office !== undefined && office !== 'installed' && <LibreOfficeCard />}
 			<div className='flex items-center justify-end gap-6'>
 				{compresses && <QualityField onChange={setQuality} value={quality} />}
 				<OutputFolderField onChange={setOutputDir} value={outputDir} />

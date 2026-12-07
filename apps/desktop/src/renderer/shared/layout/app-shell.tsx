@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { ProfileBadge } from '../../features/profile/profile-badge';
-import { SettingsButton } from '../../features/settings/settings-button';
+import { SettingsDialog } from '../../features/settings/settings-dialog';
 import { TaskQueue } from '../../features/tasks/task-queue';
 import { Brand } from '../components/brand';
 
@@ -13,6 +13,6 @@ export const AppShell = ({ children }: { children: ReactNode }) => (
 		</header>
 		<main className='flex-1 pt-10 pb-24'>{children}</main>
 		<TaskQueue />
-		<SettingsButton />
+		<SettingsDialog />
 	</div>
 );
