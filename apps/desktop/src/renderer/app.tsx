@@ -7,9 +7,9 @@ import { useTranslateIssue } from './shared/hooks/use-translate-issue';
 import { AppShell } from './shared/layout/app-shell';
 import { useSettings } from './shared/stores/settings-store';
 
-/** Loads the settings, then shows the onboarding once and afterwards the current screen inside the shared layout. */
+/** Loads the settings, then shows the onboarding until there is a name and afterwards the current screen inside the shared layout. */
 export const App = () => {
-	const onboarded = useSettings(state => state.settings?.onboarded);
+	const name = useSettings(state => state.settings?.name);
 	const locale = useLocale();
 	const load = useSettings(state => state.load);
 	const loadIssue = useSettings(state => state.loadIssue);
@@ -27,8 +27,8 @@ export const App = () => {
 	// A failure is shown instead of leaving an empty window.
 	if (loadIssue !== null) return <p className='p-12 text-destructive'>{translateIssue(loadIssue)}</p>;
 	// Nothing is drawn until the language is known, so no text flashes in the wrong one.
-	if (onboarded === undefined) return null;
-	if (!onboarded) return <OnboardingScreen />;
+	if (name === undefined) return null;
+	if (name === '') return <OnboardingScreen />;
 
 	return (
 		<AppShell>

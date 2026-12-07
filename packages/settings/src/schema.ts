@@ -7,10 +7,8 @@ export const settingsSchema = z.object({
 	/** File name of the profile picture inside the settings folder; null when there is none. */
 	avatar: z.string().nullable(),
 	language: z.enum(LANGUAGES),
-	/** The name the user chose; empty until they set one. */
+	/** The name the user chose; empty until the onboarding. */
 	name: z.string().trim().max(80),
-	/** True once the user finished or skipped the onboarding, so it is shown only once. */
-	onboarded: z.boolean(),
 	theme: z.enum(THEMES),
 });
 export type Settings = z.output<typeof settingsSchema>;
@@ -19,4 +17,4 @@ export type Settings = z.output<typeof settingsSchema>;
 export const settingsPatchSchema = settingsSchema.omit({ avatar: true }).partial();
 export type SettingsPatch = z.output<typeof settingsPatchSchema>;
 
-export const defaultSettings = (): Settings => ({ avatar: null, language: 'system', name: '', onboarded: false, theme: 'system' });
+export const defaultSettings = (): Settings => ({ avatar: null, language: 'system', name: '', theme: 'system' });

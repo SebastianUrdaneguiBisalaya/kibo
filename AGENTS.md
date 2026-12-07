@@ -7,7 +7,7 @@ Rules for anyone (human or agent) changing this repo. They are rules, not sugges
 - Kibo is an open-source (MIT), local-first, fully offline desktop alternative to iLovePDF. Files never leave the user's machine. The network is used only to check for updates and to download an optional component the user asks for (`packages/components`); everything else works offline. The user never has to install anything outside the app.
 - Stack: Electron, TypeScript, React, Tailwind and shadcn/ui, all on Bun. There is no Vite and no dev server: Bun bundles the renderer (`apps/desktop/scripts/build-renderer.ts`, with `bun-plugin-tailwind`) into `apps/desktop/dist/renderer`, and Electron loads it from `app://kibo` in development and in production.
 - Planned tools: compress images (PNG, JPG and the other common formats), merge PDFs, split PDFs, convert Word, PowerPoint (and similar) to PDF, and compress other file types.
-- Optional local onboarding: the user's name and profile picture, kept locally. Do not add a database for it; use a small local settings file. Add `packages/database` (SQLite + Drizzle: tables, migrations, services) only when a feature really needs to persist structured data.
+- Local onboarding, shown while there is no name: the user's name (required) and profile picture (optional), kept locally. Do not add a database for it; use a small local settings file. Add `packages/database` (SQLite + Drizzle: tables, migrations, services) only when a feature really needs to persist structured data.
 - Documentation, code comments, JSDoc, commit messages, issues and PRs are written in English. Only the chat with the maintainer may be in Spanish.
 - Use Bun only: `bun install`, `bun run`, `bunx`. Never npm, yarn or pnpm.
 - Third-party libraries first: do not reinvent the wheel. Before writing file-processing logic, look for a maintained library and propose it to the maintainer.
@@ -65,7 +65,7 @@ packages/
 
 - Each piece of business logic lives in its own package under `packages/`, never inside an app. `apps/desktop` only wires packages together: `src/ipc/register-ipc.ts` connects each channel to its service, and `src/preload.ts` only passes `ipcRenderer` to `createDesktopApi` from `@kibo/ipc`.
 - The renderer lives in `apps/desktop/src/renderer` (own `tsconfig.json` with DOM types). It reaches the main process only through `window.desktop`.
-- The renderer is organized by feature: `features/<name>/` holds what one feature needs, and `shared/` what several use (`layout/`, `hooks/`, `stores/`). Every screen of the app uses the shared layout; only the onboarding, shown once before it, does not.
+- The renderer is organized by feature: `features/<name>/` holds what one feature needs, and `shared/` what several use (`layout/`, `components/`, `hooks/`, `stores/`). Every screen of the app uses the shared layout; only the onboarding, shown once before it, does not.
 - Reuse before writing: logic or markup needed in more than one place becomes a single function, hook or component in `shared/`.
 - Create a package only for a distinct responsibility. Shared code goes in `packages/core`.
 - Use kebab-case file names, named exports only (no default exports unless a framework requires one), and import a package only from its public `index.ts`.
