@@ -26,7 +26,8 @@ export const SortablePage = ({ id, name, onMove, page, path, position, total }: 
 	};
 
 	return (
-		<li className={`flex flex-col gap-2 border p-2 ${isDragging ? 'relative z-10 bg-card shadow-lg' : ''}`} ref={setNodeRef} style={{ transform: CSS.Translate.toString(transform), transition }}>
+		// While dragged it only marks where the page would land.
+		<li className={`flex flex-col gap-2 border p-2 ${isDragging ? 'opacity-30' : ''}`} ref={setNodeRef} style={{ transform: CSS.Translate.toString(transform), transition }}>
 			<div className='cursor-grab touch-none active:cursor-grabbing' {...attributes} {...listeners}>
 				<PageThumbnail page={page} path={path} />
 			</div>
