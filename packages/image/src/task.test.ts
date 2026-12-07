@@ -25,7 +25,7 @@ describe('compressImagesTask', () => {
 		const result = await run([broken, good]);
 		expect(result.ok).toBe(true);
 		if (!result.ok) return;
-		expect(result.value.outputs).toEqual([path.join(dir, 'good-compressed.jpg')]);
+		expect(result.value.outputs.map(output => output.path)).toEqual([path.join(dir, 'good-compressed.jpg')]);
 		expect(result.value.issues.map(issue => [issue.key, issue.field])).toEqual([['image.processingFailed', broken]]);
 	});
 
@@ -41,7 +41,7 @@ describe('compressImagesTask', () => {
 		expect(result.ok).toBe(true);
 		if (!result.ok) return;
 		expect(result.value.issues).toEqual([]);
-		expect(result.value.outputs.map(output => path.basename(output)).sort()).toEqual(['a-compressed.png', 'b-compressed.jpg', 'c-compressed.webp', 'd-compressed.avif', 'e-compressed.gif']);
+		expect(result.value.outputs.map(output => path.basename(output.path)).sort()).toEqual(['a-compressed.png', 'b-compressed.jpg', 'c-compressed.webp', 'd-compressed.avif', 'e-compressed.gif']);
 	});
 
 	test('optimizes SVG files together with images in the same task', async () => {
@@ -52,7 +52,7 @@ describe('compressImagesTask', () => {
 		expect(result.ok).toBe(true);
 		if (!result.ok) return;
 		expect(result.value.issues).toEqual([]);
-		expect(result.value.outputs.map(output => path.basename(output)).sort()).toEqual(['logo-compressed.svg', 'photo-compressed.jpg']);
+		expect(result.value.outputs.map(output => path.basename(output.path)).sort()).toEqual(['logo-compressed.svg', 'photo-compressed.jpg']);
 	});
 
 	test('reports progress for every file', async () => {

@@ -21,6 +21,7 @@ describe('createConvertToPdfTask', () => {
 		const existing = path.join(dir, 'letter.pdf');
 		await writeFile(existing, 'mine');
 		const broken = path.join(dir, 'broken.docx');
+		await writeFile(path.join(dir, 'letter.docx'), 'word');
 
 		const result = await createConvertToPdfTask(fakeOffice)(
 			{ binary: 'soffice', outputDir: null, paths: [broken, path.join(dir, 'letter.docx')], tempDir: path.join(dir, 'tmp') },
@@ -29,7 +30,7 @@ describe('createConvertToPdfTask', () => {
 
 		expect(result.ok).toBe(true);
 		if (!result.ok) return;
-		expect(result.value.outputs).toEqual([path.join(dir, 'letter-1.pdf')]);
+		expect(result.value.outputs.map(output => output.path)).toEqual([path.join(dir, 'letter-1.pdf')]);
 		expect(result.value.issues.map(issue => [issue.key, issue.field])).toEqual([['office.conversionFailed', broken]]);
 		expect(await readFile(existing, 'utf8')).toBe('mine');
 	});

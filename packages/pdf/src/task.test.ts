@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { PDFDocument } from '@cantoo/pdf-lib';
@@ -24,12 +24,31 @@ describe('mergePdfsTask', () => {
 		const run = () => mergePdfsTask({ outputDir: null, paths: [first, second] }, () => undefined);
 
 		const one = await run();
-		expect(one.ok && one.value).toMatchObject({ outputs: [path.join(dir, 'a-merged.pdf')] });
+		expect(one.ok && one.value).toMatchObject({ outputs: [{ path: path.join(dir, 'a-merged.pdf') }] });
 		const two = await run();
-		expect(two.ok && two.value).toMatchObject({ outputs: [path.join(dir, 'a-merged-1.pdf')] });
+		expect(two.ok && two.value).toMatchObject({ outputs: [{ path: path.join(dir, 'a-merged-1.pdf') }] });
 
 		const merged = await PDFDocument.load(await readFile(path.join(dir, 'a-merged.pdf')));
 		expect(merged.getPages().map(page => page.getWidth())).toEqual([100, 200]);
+	});
+});
+
+describe('task output sizes', () => {
+	const sizeOf = async (file: string) => (await stat(file)).size;
+
+	test('a merge lists every input and adds up their sizes', async () => {
+		const paths = [await writeTestPdf(path.join(dir, 'a.pdf'), [100]), await writeTestPdf(path.join(dir, 'b.pdf'), [200, 210])];
+		const result = await mergePdfsTask({ outputDir: null, paths }, () => undefined);
+		const merged = path.join(dir, 'a-merged.pdf');
+		const inputBytes = (await Promise.all(paths.map(sizeOf))).reduce((total, size) => total + size, 0);
+		expect(result.ok && result.value.outputs).toEqual([{ inputBytes, inputs: paths, outputBytes: await sizeOf(merged), path: merged }]);
+	});
+
+	test('a compression reports the sizes on disk', async () => {
+		const input = await writeImagePdf(path.join(dir, 'big.pdf'));
+		const result = await compressPdfsTask({ outputDir: null, paths: [input], quality: 50 }, () => undefined);
+		const output = path.join(dir, 'big-compressed.pdf');
+		expect(result.ok && result.value.outputs).toEqual([{ inputBytes: await sizeOf(input), inputs: [input], outputBytes: await sizeOf(output), path: output }]);
 	});
 });
 
@@ -57,9 +76,9 @@ describe('splitPdfTask', () => {
 			);
 
 		const one = await run();
-		expect(one.ok && one.value).toMatchObject({ outputs: [path.join(dir, 'doc-part-1.pdf'), path.join(dir, 'doc-part-2.pdf')] });
+		expect(one.ok && one.value).toMatchObject({ outputs: [{ path: path.join(dir, 'doc-part-1.pdf') }, { path: path.join(dir, 'doc-part-2.pdf') }] });
 		const two = await run();
-		expect(two.ok && two.value).toMatchObject({ outputs: [path.join(dir, 'doc-part-1-1.pdf'), path.join(dir, 'doc-part-2-1.pdf')] });
+		expect(two.ok && two.value).toMatchObject({ outputs: [{ path: path.join(dir, 'doc-part-1-1.pdf') }, { path: path.join(dir, 'doc-part-2-1.pdf') }] });
 	});
 });
 
@@ -83,11 +102,11 @@ describe('compressPdfsTask', () => {
 		const one = await run([broken, good]);
 		expect(one.ok).toBe(true);
 		if (!one.ok) return;
-		expect(one.value.outputs).toEqual([path.join(dir, 'good-compressed.pdf')]);
+		expect(one.value.outputs.map(output => output.path)).toEqual([path.join(dir, 'good-compressed.pdf')]);
 		expect(one.value.issues.map(issue => [issue.key, issue.field])).toEqual([['pdf.invalidFile', broken]]);
 
 		const two = await run([good]);
-		expect(two.ok && two.value.outputs).toEqual([path.join(dir, 'good-compressed-1.pdf')]);
+		expect(two.ok && two.value.outputs.map(output => output.path)).toEqual([path.join(dir, 'good-compressed-1.pdf')]);
 	});
 
 	test('a single PDF that cannot get smaller is not a failure: nothing is saved and pdf.notSmaller is reported', async () => {

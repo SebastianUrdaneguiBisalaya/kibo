@@ -9,6 +9,8 @@ export const componentStatusSchema = z.object({
 	/** Bytes to download to install it; 0 where it is not supported. */
 	downloadBytes: z.int().nonnegative(),
 	id: componentIdSchema,
+	/** Disk space it takes once installed by Kibo; null where it has not been measured. */
+	installedBytes: z.int().positive().nullable(),
 	/** Whose program is used when installed: the one already on the system, or the one Kibo downloaded; null otherwise. */
 	source: z.enum(['kibo', 'system']).nullable(),
 	/** `unsupported` means it is not installed and there is no download for this system. */

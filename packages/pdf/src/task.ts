@@ -1,6 +1,6 @@
 import { fail, type Issue, parseWith } from '@kibo/core';
-import { outputPath } from '@kibo/files';
-import type { TaskHandler } from '@kibo/tasks';
+import { describeOutput, outputPath } from '@kibo/files';
+import type { OutputFile, TaskHandler } from '@kibo/tasks';
 import { compressPdf } from './compress';
 import { COMPRESSED_SUFFIX, compressPdfsInputSchema, MERGED_SUFFIX, mergePdfsInputSchema, SPLIT_SUFFIX, splitPdfInputSchema } from './contract';
 import { mergePdfs } from './merge';
@@ -21,7 +21,7 @@ export const mergePdfsTask: TaskHandler = async (rawInput, report) => {
 	const result = await mergePdfs({ inputs: paths, output });
 	if (!result.ok) return result;
 	report(1, 1);
-	return { ok: true, value: { issues: [], outputs: [result.value.output] } };
+	return { ok: true, value: { issues: [], outputs: [await describeOutput(paths, result.value.output)] } };
 };
 
 /**
@@ -40,7 +40,7 @@ export const splitPdfTask: TaskHandler = async (rawInput, report) => {
 	const result = await splitPdf({ input, parts });
 	if (!result.ok) return result;
 	report(1, 1);
-	return { ok: true, value: { issues: [], outputs: result.value.outputs } };
+	return { ok: true, value: { issues: [], outputs: await Promise.all(result.value.outputs.map(output => describeOutput([input], output))) } };
 };
 
 const NOT_SMALLER_KEY = 'pdf.notSmaller';
@@ -55,12 +55,12 @@ export const compressPdfsTask: TaskHandler = async (rawInput, report) => {
 	if (!parsed.ok) return parsed;
 	const { outputDir, paths, quality } = parsed.value;
 
-	const outputs: string[] = [];
+	const outputs: OutputFile[] = [];
 	const issues: Issue[] = [];
 	for (const [index, input] of paths.entries()) {
 		const output = await outputPath({ input, outputDir: outputDir ?? undefined, suffix: COMPRESSED_SUFFIX });
 		const result = await compressPdf({ input, output, quality });
-		if (result.ok) outputs.push(result.value.output);
+		if (result.ok) outputs.push(await describeOutput([input], result.value.output));
 		else issues.push(...result.error.issues);
 		report(index + 1, paths.length);
 	}

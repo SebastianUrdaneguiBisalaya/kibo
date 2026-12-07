@@ -6,6 +6,8 @@ export type ArchiveFormat = 'deb-tarball' | 'dmg' | 'msi';
 export type ComponentSource = {
 	bytes: number;
 	format: ArchiveFormat;
+	/** Measured size of the extracted files; absent until measured. */
+	installedBytes?: number;
 	sha256: string;
 	url: string;
 };
@@ -28,6 +30,8 @@ export const COMPONENTS: Record<ComponentId, ComponentDefinition> = {
 			'darwin-arm64': {
 				bytes: 299584229,
 				format: 'dmg',
+				// 816 MiB, measured on macOS arm64.
+				installedBytes: 855_638_016,
 				sha256: 'e7556aa61e282f89578ebaf35afdb09c94dcf9d6ee7c137004377bee81a6e900',
 				url: `${LIBREOFFICE_ARCHIVE}/mac/aarch64/LibreOffice_25.8.7.3_MacOS_aarch64.dmg`,
 			},
