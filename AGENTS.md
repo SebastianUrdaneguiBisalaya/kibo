@@ -103,6 +103,7 @@ packages/
 ## Release
 
 - Releases are built by `.github/workflows/release.yml` when a `v*` tag matching `apps/desktop/package.json` is pushed. It packages macOS, Windows and Linux and creates a draft GitHub Release.
+- Native modules (`sharp`) are `external` in the worker bundle (`build:worker`), listed in `apps/desktop` `dependencies` and unpacked from the asar (`build.asarUnpack`). The macOS release installs both architectures' binaries (`--os=darwin --cpu=*`). Any new native module needs the same three steps.
 - Builds are ad-hoc signed only (`mac.identity: "-"`): there is no Apple Developer or Play Store account. Do not add notarization or signing certificates.
 - Updates (`apps/desktop/src/updates`): Windows and the Linux AppImage download in the background with `electron-updater`. On macOS (ad-hoc signed) and Linux packages the app only checks the latest GitHub Release; the user confirms and downloads it by hand. Icons live in `apps/desktop/public` (`kibo-icon-mac.icns`, `kibo-icon.ico`, `kibo-icon.png`).
 

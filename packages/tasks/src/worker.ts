@@ -26,6 +26,6 @@ export const runTaskWorker = ({ handlers, port }: { handlers: Record<string, Tas
 				: await handler(request.data.input, (done, total) => port.postMessage({ done, total, type: 'progress' })).catch(error =>
 						fail('internal', 'system.unexpected', { detail: error instanceof Error ? error.message : String(error) })
 					);
-		port.postMessage(result.ok ? { outputs: result.value.outputs, type: 'done' } : { error: result.error, type: 'failed' });
+		port.postMessage(result.ok ? { issues: result.value.issues, outputs: result.value.outputs, type: 'done' } : { error: result.error, type: 'failed' });
 	});
 };

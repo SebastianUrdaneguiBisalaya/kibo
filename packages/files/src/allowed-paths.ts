@@ -23,3 +23,9 @@ export const createAllowedPaths = (): AllowedPaths => {
 		isAllowedFolder: folderPath => folders.has(path.resolve(folderPath)),
 	};
 };
+
+/** The paths among `files` and `folder` that the user did not pick, so a request can be refused before any work starts. */
+export const disallowedPaths = (allowed: AllowedPaths, { files, folder }: { files: readonly string[]; folder: string | null }): string[] => [
+	...files.filter(filePath => !allowed.isAllowedFile(filePath)),
+	...(folder !== null && !allowed.isAllowedFolder(folder) ? [folder] : []),
+];

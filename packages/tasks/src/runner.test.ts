@@ -43,7 +43,7 @@ describe('createTaskRunner', () => {
 		runner.start({ input: null, kind: 'a' });
 		runner.start({ input: null, kind: 'b' });
 		expect(workers).toHaveLength(1);
-		workers[0]?.emit({ outputs: [], type: 'done' });
+		workers[0]?.emit({ issues: [], outputs: [], type: 'done' });
 		expect(workers).toHaveLength(2);
 	});
 
@@ -51,10 +51,10 @@ describe('createTaskRunner', () => {
 		const { events, runner, workers } = setup(2);
 		const id = runner.start({ input: null, kind: 'a' });
 		workers[0]?.emit({ done: 1, total: 2, type: 'progress' });
-		workers[0]?.emit({ outputs: ['/out/a.jpg'], type: 'done' });
+		workers[0]?.emit({ issues: [], outputs: ['/out/a.jpg'], type: 'done' });
 		expect(events).toEqual([
 			{ done: 1, taskId: id, total: 2, type: 'progress' },
-			{ error: null, outputs: ['/out/a.jpg'], status: 'done', taskId: id, type: 'finished' },
+			{ error: null, issues: [], outputs: ['/out/a.jpg'], status: 'done', taskId: id, type: 'finished' },
 		]);
 		expect(workers[0]?.killed).toBe(true);
 	});
@@ -64,7 +64,7 @@ describe('createTaskRunner', () => {
 		const id = runner.start({ input: null, kind: 'a' });
 		expect(runner.cancel(id)).toBe(true);
 		expect(workers[0]?.killed).toBe(true);
-		expect(events).toEqual([{ error: null, outputs: [], status: 'cancelled', taskId: id, type: 'finished' }]);
+		expect(events).toEqual([{ error: null, issues: [], outputs: [], status: 'cancelled', taskId: id, type: 'finished' }]);
 		expect(runner.cancel(id)).toBe(false);
 	});
 
@@ -73,7 +73,7 @@ describe('createTaskRunner', () => {
 		runner.start({ input: null, kind: 'a' });
 		const queued = runner.start({ input: null, kind: 'b' });
 		expect(runner.cancel(queued)).toBe(true);
-		workers[0]?.emit({ outputs: [], type: 'done' });
+		workers[0]?.emit({ issues: [], outputs: [], type: 'done' });
 		expect(workers).toHaveLength(1);
 		expect(events.some(event => event.type === 'finished' && event.taskId === queued && event.status === 'cancelled')).toBe(true);
 	});

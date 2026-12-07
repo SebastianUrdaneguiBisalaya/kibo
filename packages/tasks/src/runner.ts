@@ -47,13 +47,13 @@ export const createTaskRunner = ({ maxConcurrent, newId, onEvent, spawn }: TaskR
 		worker.onMessage(message => {
 			if (!running.has(id)) return;
 			if (message.type === 'progress') onEvent({ done: message.done, taskId: id, total: message.total, type: 'progress' });
-			else if (message.type === 'done') finish(id, { error: null, outputs: message.outputs, status: 'done' });
-			else finish(id, { error: message.error, outputs: [], status: 'failed' });
+			else if (message.type === 'done') finish(id, { error: null, issues: message.issues, outputs: message.outputs, status: 'done' });
+			else finish(id, { error: message.error, issues: [], outputs: [], status: 'failed' });
 		});
 		// Exiting before reporting a result means the worker crashed.
 		worker.onExit(() => {
 			const failure = fail('internal', 'task.workerCrashed', { detail: `The worker of task ${id} exited without a result` });
-			finish(id, { error: failure.ok ? null : failure.error, outputs: [], status: 'failed' });
+			finish(id, { error: failure.ok ? null : failure.error, issues: [], outputs: [], status: 'failed' });
 		});
 		worker.send(request);
 	};
@@ -71,11 +71,11 @@ export const createTaskRunner = ({ maxConcurrent, newId, onEvent, spawn }: TaskR
 			const queuedIndex = queue.findIndex(task => task.id === id);
 			if (queuedIndex !== -1) {
 				queue.splice(queuedIndex, 1);
-				onEvent({ error: null, outputs: [], status: 'cancelled', taskId: id, type: 'finished' });
+				onEvent({ error: null, issues: [], outputs: [], status: 'cancelled', taskId: id, type: 'finished' });
 				return true;
 			}
 			if (!running.has(id)) return false;
-			finish(id, { error: null, outputs: [], status: 'cancelled' });
+			finish(id, { error: null, issues: [], outputs: [], status: 'cancelled' });
 			return true;
 		},
 		start: request => {

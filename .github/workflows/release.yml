@@ -17,6 +17,8 @@ jobs:
         include:
           - os: macos-latest
             platform: mac
+            # The macOS build ships arm64 and x64, so both sets of native sharp binaries are needed.
+            install-flags: --os=darwin --cpu=*
           - os: windows-latest
             platform: win
           - os: ubuntu-latest
@@ -40,7 +42,7 @@ jobs:
             exit 1
           fi
 
-      - run: bun install --frozen-lockfile
+      - run: bun install --frozen-lockfile ${{ matrix.install-flags }}
 
       - name: Package
         run: bun run --filter @kibo/desktop dist:${{ matrix.platform }}

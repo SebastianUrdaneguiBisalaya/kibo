@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@kibo/core": "workspace:*",
+    "@kibo/image": "workspace:*",
     "@kibo/settings": "workspace:*",
     "@kibo/tasks": "workspace:*",
     "zod": "catalog:"

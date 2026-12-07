@@ -1,5 +1,6 @@
 import { fail, ok } from '@kibo/core';
-import type { AllowedPaths } from '@kibo/files';
+import { type AllowedPaths, disallowedPaths } from '@kibo/files';
+import { IMAGE_COMPRESS_KIND } from '@kibo/image';
 import { CHANNELS, type HandlerContext, handleRequest } from '@kibo/ipc';
 import type { SettingsStore } from '@kibo/settings';
 import type { TaskRunner } from '@kibo/tasks';
@@ -15,6 +16,11 @@ export const registerIpc = (context: HandlerContext, { allowedPaths, info, setti
 	handleRequest(context, CHANNELS.app.info, () => Promise.resolve(ok(info)));
 	handleRequest(context, CHANNELS.files.pickFiles, async options => ok({ paths: await pickFiles(allowedPaths, options) }));
 	handleRequest(context, CHANNELS.files.pickFolder, async () => ok({ path: await pickFolder(allowedPaths) }));
+	handleRequest(context, CHANNELS.image.compress, input => {
+		const refused = disallowedPaths(allowedPaths, { files: input.paths, folder: input.outputDir });
+		if (refused.length > 0) return Promise.resolve(fail('validation', 'file.notAllowed', { detail: `Not picked by the user: ${refused.join(', ')}`, field: 'paths' }));
+		return Promise.resolve(ok({ taskId: tasks.start({ input, kind: IMAGE_COMPRESS_KIND }) }));
+	});
 	handleRequest(context, CHANNELS.settings.get, async () => ok(await settings.read()));
 	handleRequest(context, CHANNELS.settings.getAvatar, async () => ok({ dataUrl: await settings.readAvatar() }));
 	handleRequest(context, CHANNELS.settings.update, patch => settings.update(patch));
