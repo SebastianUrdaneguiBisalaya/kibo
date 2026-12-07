@@ -14,10 +14,9 @@ export const useAddFiles = () => {
 		report(supported.length < paths.length ? { detail: 'No tool works with these files', field: null, key: 'file.unsupported', params: {} } : null);
 		if (supported.length === 0) return;
 		const id = toast.add({ title: t('files.adding'), type: 'loading' });
-		const count = await add(supported);
-		// Nothing new, or a failure the screen already explains.
-		if (count === 0) toast.close(id);
-		else toast.update(id, { timeout: 3000, title: t('files.added', { count }), type: 'success' });
+		await add(supported);
+		// The files show in the list, so a lasting notice would only cover the buttons below it.
+		toast.close(id);
 	};
 
 	return {

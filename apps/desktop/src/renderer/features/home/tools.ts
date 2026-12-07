@@ -10,7 +10,7 @@ export const TOOL_GROUPS = ['documents', 'images', 'pdf'] as const;
 export type Tool = FileRule & {
 	group: (typeof TOOL_GROUPS)[number];
 	description: MessageKey;
-	id: 'word' | 'powerpoint' | 'compressImages' | 'convertImages' | 'imagesToPdf' | 'compressPdf' | 'pdfToImages' | 'merge' | 'organize' | 'split';
+	id: 'word' | 'powerpoint' | 'compressImages' | 'convertImages' | 'imagesToPdf' | 'compressPdf' | 'pdfToImages' | 'merge' | 'organize' | 'split' | 'stamp';
 	name: MessageKey;
 	/** The short "from → to" shown on its tile. */
 	route: string;
@@ -36,6 +36,7 @@ export const TOOLS: readonly Tool[] = [
 	{ description: 'tools.mergeHint', extensions: PDF, group: 'pdf', id: 'merge', minimum: 2, name: 'tools.merge', route: 'PDF+ → PDF' },
 	{ description: 'tools.organizeHint', extensions: PDF, group: 'pdf', id: 'organize', maximum: 1, name: 'tools.organize', route: 'PDF → ↻' },
 	{ description: 'tools.splitHint', extensions: PDF, group: 'pdf', id: 'split', maximum: 1, name: 'tools.split', route: 'PDF → 1·2·3' },
+	{ description: 'tools.stampHint', extensions: PDF, group: 'pdf', id: 'stamp', name: 'tools.stamp', route: 'PDF → #' },
 ];
 
 /** Every extension some tool works with, as the file dialog wants them (without the dot). */

@@ -1,11 +1,21 @@
 import type { Result } from '@kibo/core';
 import type { ConvertChoice } from '@kibo/image/contract';
 import type { PageImageFormat, PageImageResolution } from '@kibo/pdf/contract';
+import type { Stamp } from './stamp-fields';
 
 /** The tools that start from the home, with a few options and an output folder. */
-export type OptionsTool = 'word' | 'powerpoint' | 'compressImages' | 'convertImages' | 'compressPdf' | 'pdfToImages';
+export type OptionsTool = 'word' | 'powerpoint' | 'compressImages' | 'convertImages' | 'compressPdf' | 'pdfToImages' | 'stamp';
 
-type TaskOptions = { imageFormat: ConvertChoice; maxSide: number | null; format: PageImageFormat; outputDir: string | null; paths: string[]; quality: number; resolution: PageImageResolution };
+type TaskOptions = {
+	stamp: Stamp;
+	imageFormat: ConvertChoice;
+	maxSide: number | null;
+	format: PageImageFormat;
+	outputDir: string | null;
+	paths: string[];
+	quality: number;
+	resolution: PageImageResolution;
+};
 
 type Started = Promise<Result<{ taskId: string }>>;
 
@@ -18,5 +28,12 @@ export const START_TASK: Record<OptionsTool, (options: TaskOptions) => Started> 
 	compressPdf: options => window.desktop.pdf.compress(options),
 	pdfToImages: ({ format, outputDir, paths, resolution }) => window.desktop.pdf.toImages({ format, outputDir, paths, resolution }),
 	powerpoint: convert,
+	stamp: ({ outputDir, paths, stamp }) =>
+		window.desktop.pdf.stamp({
+			numbers: stamp.numbers === 'none' ? null : stamp.numbers,
+			outputDir,
+			paths,
+			watermark: stamp.text.trim() === '' ? null : { opacity: Number(stamp.opacity), position: stamp.position, text: stamp.text },
+		}),
 	word: convert,
 };
