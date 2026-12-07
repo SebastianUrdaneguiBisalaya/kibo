@@ -1,12 +1,39 @@
 {
   "name": "kibo",
-  "module": "index.ts",
-  "type": "module",
   "private": true,
-  "devDependencies": {
-    "@types/bun": "latest"
+  "license": "MIT",
+  "type": "module",
+  "workspaces": {
+    "packages": ["apps/*", "packages/*"],
+    "catalog": {
+      "@tailwindcss/turbopack": "4.3.3",
+      "@types/node": "26.6.6",
+      "@types/react": "19.3.0",
+      "@types/react-dom": "19.3.0",
+      "next": "16.5.0",
+      "react": "19.3.1",
+      "react-dom": "19.3.1",
+      "tailwindcss": "4.3.3",
+      "typescript": "7.0.2"
+    }
   },
-  "peerDependencies": {
-    "typescript": "^7"
-  }
+  "scripts": {
+    "build": "bun run --filter '@kibo/*' build",
+    "check": "biome check --write .",
+    "dev:desktop": "bun run --filter @kibo/desktop dev",
+    "dev:www": "bun run --filter @kibo/www dev",
+    "format": "biome format --write .",
+    "lint": "biome check .",
+    "prepare": "husky",
+    "test": "bun test --pass-with-no-tests",
+    "typecheck": "bun run --filter '@kibo/*' typecheck"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@types/bun": "1.4.2",
+    "husky": "9.1.7",
+    "typescript": "catalog:"
+  },
+  "packageManager": "bun@1.4.2",
+  "trustedDependencies": ["electron", "sharp", "unrs-resolver"]
 }

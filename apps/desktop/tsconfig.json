@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "Preserve",
+    "types": ["bun", "node"]
+  },
+  "include": ["src", "scripts"],
+  "exclude": ["node_modules", "dist", "release"]
+}
