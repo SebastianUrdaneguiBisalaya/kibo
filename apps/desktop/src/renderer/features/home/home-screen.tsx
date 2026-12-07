@@ -1,14 +1,18 @@
+import { acceptsFiles } from '@kibo/core';
 import { Button } from '@kibo/ui/components/button';
 import { FieldError } from '@kibo/ui/components/field';
+import { useState } from 'react';
 import { formatBytes } from '../../shared/format/format-bytes';
 import { useLocale } from '../../shared/hooks/use-locale';
 import { useTranslate } from '../../shared/hooks/use-translate';
 import { useTranslateIssue } from '../../shared/hooks/use-translate-issue';
 import { useFiles } from '../../shared/stores/files-store';
 import { useSettings } from '../../shared/stores/settings-store';
+import { ToolOptions } from '../options/tool-options';
 import { DropZone } from './drop-zone';
 import { FileList } from './file-list';
 import { ToolGrid } from './tool-grid';
+import { TOOLS, type Tool } from './tools';
 
 /** The first screen: choose files, then a tool that works with them. */
 export const HomeScreen = () => {
@@ -19,6 +23,12 @@ export const HomeScreen = () => {
 	const locale = useLocale();
 	const t = useTranslate();
 	const translateIssue = useTranslateIssue();
+	const [chosen, setChosen] = useState<Tool['id'] | null>(null);
+	const [started, setStarted] = useState(false);
+	const paths = files.map(file => file.path);
+	const fitting = TOOLS.filter(tool => acceptsFiles(tool, paths));
+	// The only tool that works is selected without asking.
+	const selected = (fitting.find(tool => tool.id === chosen) ?? (fitting.length === 1 ? fitting[0] : undefined))?.id ?? null;
 	const total = formatBytes(
 		files.reduce((bytes, file) => bytes + file.bytes, 0),
 		locale
@@ -39,7 +49,9 @@ export const HomeScreen = () => {
 			<DropZone />
 			{issue !== null && <FieldError>{translateIssue(issue)}</FieldError>}
 			{files.length > 0 && <FileList />}
-			<ToolGrid />
+			{started && files.length === 0 && <p className='text-sm text-muted-foreground'>{t('home.started')}</p>}
+			<ToolGrid onSelect={setChosen} selected={selected} />
+			{selected !== null && selected !== 'merge' && selected !== 'split' && <ToolOptions key={selected} onStarted={() => setStarted(true)} tool={selected} />}
 		</div>
 	);
 };

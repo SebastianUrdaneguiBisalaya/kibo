@@ -1,14 +1,19 @@
 import { acceptsFiles } from '@kibo/core';
 import { useTranslate } from '../../shared/hooks/use-translate';
 import { useFiles } from '../../shared/stores/files-store';
-import { TOOLS } from './tools';
+import { TOOLS, type Tool } from './tools';
 import { useAddFiles } from './use-add-files';
+
+type ToolGridProps = {
+	onSelect: (id: Tool['id']) => void;
+	selected: Tool['id'] | null;
+};
 
 /**
  * The tools, in a hairline grid. With no files each one asks for its own kind; with files only the ones that work with
- * all of them stay enabled, filled in.
+ * all of them stay enabled, and the selected one is filled in.
  */
-export const ToolGrid = () => {
+export const ToolGrid = ({ onSelect, selected }: ToolGridProps) => {
 	const files = useFiles(state => state.files);
 	const { pick } = useAddFiles();
 	const t = useTranslate();
@@ -21,10 +26,11 @@ export const ToolGrid = () => {
 				const fits = picked && acceptsFiles(tool, paths);
 				return (
 					<button
-						className={`flex h-40 flex-col justify-between border-r border-b px-6 py-5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:text-muted-foreground disabled:opacity-60 ${fits ? 'bg-primary text-primary-foreground' : 'enabled:hover:bg-muted'}`}
+						aria-pressed={picked ? tool.id === selected : undefined}
+						className={`flex h-40 flex-col justify-between border-r border-b px-6 py-5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:text-muted-foreground disabled:opacity-60 ${tool.id === selected ? 'bg-primary text-primary-foreground' : 'enabled:hover:bg-muted'}`}
 						disabled={picked && !fits}
 						key={tool.id}
-						onClick={picked ? undefined : () => void pick([tool])}
+						onClick={() => (picked ? onSelect(tool.id) : void pick([tool]))}
 						type='button'
 					>
 						<span className='font-mono text-xs'>{tool.route}</span>
