@@ -28,9 +28,9 @@ describe('compressImage', () => {
 	}
 
 	test('rejects an unsupported format with its error key instead of throwing', async () => {
-		const input = path.join(dir, 'anim.gif');
-		await writeFile(input, 'GIF89a');
-		const result = await compressImage({ input, output: path.join(dir, 'out.gif'), quality: 60 });
+		const input = path.join(dir, 'picture.bmp');
+		await writeFile(input, 'BM');
+		const result = await compressImage({ input, output: path.join(dir, 'out.bmp'), quality: 60 });
 		expect(result.ok === false && result.error.issues[0]?.key).toBe('image.unsupportedFormat');
 	});
 
