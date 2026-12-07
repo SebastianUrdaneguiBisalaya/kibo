@@ -1,6 +1,6 @@
 import { fail, ok } from '@kibo/core';
 import { type AllowedPaths, disallowedPaths } from '@kibo/files';
-import { IMAGE_COMPRESS_KIND } from '@kibo/image';
+import { IMAGE_COMPRESS_KIND } from '@kibo/image/contract';
 import { CHANNELS, type HandlerContext, handleRequest } from '@kibo/ipc';
 import type { SettingsStore } from '@kibo/settings';
 import type { TaskRunner } from '@kibo/tasks';

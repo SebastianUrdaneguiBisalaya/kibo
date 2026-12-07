@@ -56,7 +56,7 @@ packages/
   settings/    The user's local settings (name, profile picture, language, theme) in a JSON file; no database
   i18n/        English and Spanish translations and locale helpers; the only place with i18n logic
   ui/          shadcn/ui components, theme and styles; the only place components live
-  image/       Image compression (PNG, JPG, WebP, AVIF, GIF, ...)
+  image/       Image compression (PNG, JPG, WebP, AVIF, GIF) and SVG optimization
   pdf/         Merge, split and compress PDFs
   office/      Word, PowerPoint and similar to PDF
   database/    (only if needed) SQLite + Drizzle: tables, migrations, services
@@ -103,7 +103,8 @@ packages/
 ## Release
 
 - Releases are built by `.github/workflows/release.yml` when a `v*` tag matching `apps/desktop/package.json` is pushed. It packages macOS, Windows and Linux and creates a draft GitHub Release.
-- Native modules (`sharp`) are `external` in the worker bundle (`build:worker`), listed in `apps/desktop` `dependencies` and unpacked from the asar (`build.asarUnpack`). The macOS release installs both architectures' binaries (`--os=darwin --cpu=*`). Any new native module needs the same three steps.
+- Native modules (`sharp`) are `external` in the worker bundle (`build:worker`), listed in `apps/desktop` `dependencies` and unpacked from the asar (`build.asarUnpack`). A package that loads files at run time (`svgo` requires JSON data files) is `external` and a dependency too, without unpacking. The macOS release installs both architectures' binaries (`--os=darwin --cpu=*`). Any new native module needs the same three steps.
+- Keep tool packages light at their edges: IPC schemas and constants live in a `contract` entry point (`@kibo/image/contract`) that `@kibo/ipc` and the main process import, and only the worker imports the package root with the heavy libraries.
 - Builds are ad-hoc signed only (`mac.identity: "-"`): there is no Apple Developer or Play Store account. Do not add notarization or signing certificates.
 - Updates (`apps/desktop/src/updates`): Windows and the Linux AppImage download in the background with `electron-updater`. On macOS (ad-hoc signed) and Linux packages the app only checks the latest GitHub Release; the user confirms and downloads it by hand. Icons live in `apps/desktop/public` (`kibo-icon-mac.icns`, `kibo-icon.ico`, `kibo-icon.png`).
 

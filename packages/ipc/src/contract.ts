@@ -1,5 +1,5 @@
 import { appUpdateStatusSchema, type JsonValue } from '@kibo/core';
-import { compressImagesInputSchema } from '@kibo/image';
+import { compressImagesInputSchema } from '@kibo/image/contract';
 import { settingsPatchSchema, settingsSchema } from '@kibo/settings';
 import { z } from 'zod';
 
@@ -32,7 +32,7 @@ export const CHANNELS = {
 		pickFolder: channel('files:pick-folder', z.null(), z.object({ path: z.string().nullable() })),
 	},
 	image: {
-		/** Starts compressing PNG, JPG, WebP, AVIF and GIF files picked with the file dialog; progress arrives as task events. */
+		/** Starts compressing PNG, JPG, WebP, AVIF and GIF files, and optimizes SVG files, picked with the file dialog; progress arrives as task events. */
 		compress: channel('image:compress', compressImagesInputSchema, z.object({ taskId: z.string() })),
 	},
 	settings: {
