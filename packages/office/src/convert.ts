@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { fail, ok, type Result } from '@kibo/core';
 import { fileExists } from '@kibo/files';
-import { WORD_EXTENSIONS } from './contract';
+import { OFFICE_EXTENSIONS } from './contract';
 
 const execute = promisify(execFile);
 
@@ -21,7 +21,7 @@ const runOffice: RunOffice = async (binary, args) => {
 	await execute(program, args, { maxBuffer: 16 * 1024 * 1024, timeout: TIMEOUT_MS, windowsHide: true });
 };
 
-export type ConvertWordOptions = {
+export type ConvertOfficeOptions = {
 	binary: string;
 	input: string;
 	/** Where to save the PDF; it must not exist. */
@@ -32,13 +32,13 @@ export type ConvertWordOptions = {
 };
 
 /**
- * Converts the Word document at `input` (`.doc` or `.docx`) into the PDF `output` with LibreOffice. Every conversion
+ * Converts the Word document or PowerPoint presentation at `input` (`.doc`, `.docx`, `.ppt` or `.pptx`) into the PDF `output` with LibreOffice. Every conversion
  * has its own LibreOffice profile, so it works while the user has LibreOffice open. Fails with
  * `office.unsupportedFormat` or `office.conversionFailed`, saving nothing.
  */
-export const convertWordToPdf = async ({ binary, input, output, run = runOffice, tempDir }: ConvertWordOptions): Promise<Result<{ output: string }>> => {
+export const convertOfficeToPdf = async ({ binary, input, output, run = runOffice, tempDir }: ConvertOfficeOptions): Promise<Result<{ output: string }>> => {
 	const extension = path.extname(input).toLowerCase();
-	if (!WORD_EXTENSIONS.some(word => word === extension)) return fail('validation', 'office.unsupportedFormat', { detail: `Unsupported format "${extension}"`, field: input });
+	if (!OFFICE_EXTENSIONS.some(office => office === extension)) return fail('validation', 'office.unsupportedFormat', { detail: `Unsupported format "${extension}"`, field: input });
 
 	let work: string | undefined;
 	try {
