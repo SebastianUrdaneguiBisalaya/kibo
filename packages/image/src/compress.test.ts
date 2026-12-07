@@ -2,8 +2,9 @@ import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { mkdtemp, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import sharp from 'sharp';
 import { compressImage } from './compress';
-import { writeTestImage } from './test-images';
+import { writeAnimatedGif, writeTestImage } from './test-images';
 
 let dir = '';
 
@@ -16,7 +17,7 @@ afterEach(async () => {
 });
 
 describe('compressImage', () => {
-	for (const name of ['photo.png', 'photo.jpg', 'photo.webp']) {
+	for (const name of ['photo.png', 'photo.jpg', 'photo.webp', 'photo.avif']) {
 		test(`makes a ${path.extname(name)} smaller and keeps its format`, async () => {
 			const input = await writeTestImage(path.join(dir, name));
 			const output = path.join(dir, `out${path.extname(name)}`);
@@ -27,10 +28,17 @@ describe('compressImage', () => {
 		});
 	}
 
+	test('keeps every frame of an animated GIF', async () => {
+		const input = await writeAnimatedGif(path.join(dir, 'anim.gif'), 3);
+		const output = path.join(dir, 'out.gif');
+		expect((await compressImage({ input, output, quality: 25 })).ok).toBe(true);
+		expect((await sharp(output, { animated: true }).metadata()).pages).toBe(3);
+	});
+
 	test('rejects an unsupported format with its error key instead of throwing', async () => {
-		const input = path.join(dir, 'anim.gif');
-		await writeFile(input, 'GIF89a');
-		const result = await compressImage({ input, output: path.join(dir, 'out.gif'), quality: 60 });
+		const input = path.join(dir, 'picture.bmp');
+		await writeFile(input, 'BM');
+		const result = await compressImage({ input, output: path.join(dir, 'out.bmp'), quality: 60 });
 		expect(result.ok === false && result.error.issues[0]?.key).toBe('image.unsupportedFormat');
 	});
 

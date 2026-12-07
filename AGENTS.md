@@ -56,7 +56,7 @@ packages/
   settings/    The user's local settings (name, profile picture, language, theme) in a JSON file; no database
   i18n/        English and Spanish translations and locale helpers; the only place with i18n logic
   ui/          shadcn/ui components, theme and styles; the only place components live
-  image/       Image compression (PNG, JPG, WebP, ...)
+  image/       Image compression (PNG, JPG, WebP, AVIF, GIF, ...)
   pdf/         Merge, split and compress PDFs
   office/      Word, PowerPoint and similar to PDF
   database/    (only if needed) SQLite + Drizzle: tables, migrations, services
