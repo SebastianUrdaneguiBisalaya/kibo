@@ -1,7 +1,7 @@
 import { readFile, rm, writeFile } from 'node:fs/promises';
-import { PDFDocument, type PDFPage } from '@cantoo/pdf-lib';
+import { degrees, PDFDocument, type PDFPage } from '@cantoo/pdf-lib';
 import { fail, ok, type Result } from '@kibo/core';
-import type { MergePage } from './contract';
+import type { MergePage, Rotation } from './contract';
 
 export type MergedPdf = { output: string; pages: number };
 
@@ -9,7 +9,7 @@ type MergeOptions = {
 	/** Called as each source file starts and ends. */
 	onInput?: (input: string, state: 'working' | 'done' | 'failed') => void;
 	output: string;
-	pages: MergePage[];
+	pages: (MergePage & { rotate?: Rotation })[];
 };
 
 /**
@@ -43,7 +43,10 @@ export const mergePdfs = async ({ onInput, output, pages }: MergeOptions): Promi
 			);
 			for (const [index, [position]] of wanted.entries()) {
 				const copy = copied[index];
-				if (copy) copies[position] = copy;
+				if (!copy) continue;
+				const rotate = pages[position]?.rotate ?? 0;
+				if (rotate !== 0) copy.setRotation(degrees((copy.getRotation().angle + rotate) % 360));
+				copies[position] = copy;
 			}
 			onInput?.(input, 'done');
 		} catch (error) {

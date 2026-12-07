@@ -1,15 +1,18 @@
 import { closestCenter, DndContext, type DragEndEvent, DragOverlay, KeyboardSensor, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { rectSortingStrategy, SortableContext, sortableKeyboardCoordinates } from '@dnd-kit/sortable';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { PageThumbnail } from './page-thumbnail';
 import { SortablePage } from './sortable-page';
 
 export type SortableItem = {
+	controls?: ReactNode;
 	id: string;
 	label: string;
 	page: number;
 	path: string;
 	positionLabel: string;
+	rotate?: number;
+	selected?: boolean;
 };
 
 type SortableGridProps = {
@@ -46,7 +49,7 @@ export const SortableGrid = ({ items, onMove }: SortableGridProps) => {
 			<DragOverlay>
 				{dragged !== undefined && (
 					<div className='cursor-grabbing border bg-card p-2 shadow-lg'>
-						<PageThumbnail page={dragged.page} path={dragged.path} />
+						<PageThumbnail page={dragged.page} path={dragged.path} rotate={dragged.rotate} />
 					</div>
 				)}
 			</DragOverlay>

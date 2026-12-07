@@ -11,6 +11,7 @@ import { useSettings } from '../../shared/stores/settings-store';
 import { ToolOptions } from '../options/tool-options';
 import { ImagesEditor } from '../pdf-editor/images-editor';
 import { MergeEditor } from '../pdf-editor/merge-editor';
+import { OrganizeEditor } from '../pdf-editor/organize-editor';
 import { SplitEditor } from '../pdf-editor/split-editor';
 import { DropZone } from './drop-zone';
 import { FileList } from './file-list';
@@ -41,6 +42,7 @@ export const HomeScreen = () => {
 	const [first] = files;
 	if (selected === 'imagesToPdf') return <ImagesEditor files={files} onBack={back} onStarted={back} />;
 	if (selected === 'merge') return <MergeEditor files={files} onBack={back} onStarted={back} />;
+	if (selected === 'organize') return first === undefined ? null : <OrganizeEditor file={first} onBack={back} onStarted={back} />;
 	if (selected === 'split') return first === undefined ? null : <SplitEditor file={first} onBack={back} onStarted={back} />;
 
 	return (

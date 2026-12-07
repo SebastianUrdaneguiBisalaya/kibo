@@ -85,3 +85,21 @@ export const pdfToImagesInputSchema = z.object({
 	resolution: z.enum(PAGE_IMAGE_RESOLUTIONS),
 });
 export type PdfToImagesInput = z.output<typeof pdfToImagesInputSchema>;
+
+/** The kind the main process passes to the task runner for organizing pages. */
+export const PDF_ORGANIZE_KIND = 'pdf.organize';
+
+/** Quarter turns, clockwise, added to the rotation a page already has. */
+export const ROTATIONS = [0, 90, 180, 270] as const;
+export type Rotation = (typeof ROTATIONS)[number];
+
+export const organizePdfInputSchema = z.object({
+	/** True when the pages are a selection taken out of the PDF, which only changes the name of the result. */
+	extract: z.boolean(),
+	/** Folder to save in; null saves the result next to the original. */
+	outputDir: z.string().nullable(),
+	/** The pages of the result, in order, 1-based. */
+	pages: z.array(z.object({ page: z.int().min(1), rotate: z.literal(ROTATIONS) })).min(1),
+	path: z.string(),
+});
+export type OrganizePdfInput = z.output<typeof organizePdfInputSchema>;

@@ -7,6 +7,7 @@ import {
 	compressPdfsInputSchema,
 	MERGED_SUFFIX,
 	mergePdfsInputSchema,
+	organizePdfInputSchema,
 	PAGE_IMAGE_DPI,
 	pdfFromImagesInputSchema,
 	pdfToImagesInputSchema,
@@ -127,4 +128,19 @@ export const pdfToImagesTask: TaskHandler = async (rawInput, report) => {
 
 	if (outputs.length === 0 && issues.length > 0) return { error: { code: 'internal', issues }, ok: false };
 	return { ok: true, value: { issues, outputs } };
+};
+
+/**
+ * Saves the chosen pages of a PDF, in order and turned as asked, next to it (or in the chosen folder) as
+ * `<name>-organized.pdf`, or `<name>-extracted.pdf` for a selection. Never overwrites an existing file.
+ */
+export const organizePdfTask: TaskHandler = async (rawInput, report) => {
+	const parsed = parseWith(organizePdfInputSchema, rawInput);
+	if (!parsed.ok) return parsed;
+	const { extract, outputDir, pages, path: input } = parsed.value;
+
+	const output = await outputPath({ input, outputDir: outputDir ?? undefined, suffix: extract ? '-extracted' : '-organized' });
+	const result = await mergePdfs({ onInput: (file, state) => report({ file, state, step: null }), output, pages: pages.map(page => ({ ...page, path: input })) });
+	if (!result.ok) return result;
+	return { ok: true, value: { issues: [], outputs: [await describeOutput([input], result.value.output)] } };
 };

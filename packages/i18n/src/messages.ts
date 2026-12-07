@@ -1,6 +1,15 @@
 import { DEFAULT_LOCALE, type Locale } from './index';
 
 const en = {
+	'organize.delete': 'Delete page {page}',
+	'organize.extract': 'Extract selected ({count})',
+	'organize.hint': 'Turn, delete or drag the pages. Select some to extract them.',
+	'organize.position': 'Position of page {page}',
+	'organize.rotate': 'Turn page {page}',
+	'organize.save': 'Save PDF',
+	'organize.select': 'Select page {page}',
+	'tools.organize': 'Organize PDF',
+	'tools.organizeHint': 'Rotate, delete and extract pages',
 	'options.export': 'Export images',
 	'options.format': 'Format',
 	'options.resolution': 'Resolution',
@@ -150,6 +159,15 @@ const en = {
 export type MessageKey = keyof typeof en;
 
 const es: Record<MessageKey, string> = {
+	'organize.delete': 'Eliminar la página {page}',
+	'organize.extract': 'Extraer seleccionadas ({count})',
+	'organize.hint': 'Gira, elimina o arrastra las páginas. Selecciona algunas para extraerlas.',
+	'organize.position': 'Posición de la página {page}',
+	'organize.rotate': 'Girar la página {page}',
+	'organize.save': 'Guardar PDF',
+	'organize.select': 'Seleccionar la página {page}',
+	'tools.organize': 'Organizar PDF',
+	'tools.organizeHint': 'Girar, eliminar y extraer páginas',
 	'options.export': 'Exportar imágenes',
 	'options.format': 'Formato',
 	'options.resolution': 'Resolución',
