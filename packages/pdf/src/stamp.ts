@@ -91,13 +91,10 @@ export const stampPdf = async ({ input, numbers, output, watermark }: StampOptio
 	}
 	try {
 		const font = await document.embedFont(StandardFonts.HelveticaBold);
-		if (watermark !== null) {
-			try {
-				font.encodeText(watermark.text);
-			} catch (error) {
-				return fail('validation', 'pdf.unsupportedText', { detail: error instanceof Error ? error.message : String(error), field: input });
-			}
-		}
+		// The library would draw `?` for a character the font lacks, so it is checked here.
+		const drawable = new Set(font.getCharacterSet());
+		const missing = [...(watermark?.text ?? '')].filter(character => !drawable.has(character.codePointAt(0) ?? 0));
+		if (missing.length > 0) return fail('validation', 'pdf.unsupportedText', { detail: `The font cannot draw: ${missing.join('')}`, field: input });
 		for (const [index, page] of document.getPages().entries()) {
 			if (watermark !== null) stampWatermark(page, font, watermark);
 			if (numbers !== null) stampNumber(page, font, numbers, index + 1);
