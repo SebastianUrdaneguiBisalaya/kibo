@@ -24,7 +24,7 @@ export const ToolGrid = ({ onSelect, selected }: ToolGridProps) => {
 			{TOOL_GROUPS.map(group => (
 				<section className='flex flex-col gap-3' key={group}>
 					<h2 className='text-xs font-semibold tracking-widest text-muted-foreground uppercase'>{t(`groups.${group}`)}</h2>
-					<div className='grid grid-cols-3 border-t border-l border-t-foreground'>
+					<div className='grid grid-cols-3 border-t border-l'>
 						{TOOLS.filter(tool => tool.group === group).map(tool => {
 							const picked = paths.length > 0;
 							const fits = picked && acceptsFiles(tool, paths);

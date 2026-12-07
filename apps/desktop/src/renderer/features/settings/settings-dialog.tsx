@@ -14,7 +14,7 @@ import { UpdatesSection } from './updates-section';
 
 const Section = ({ children, title }: { children: ReactNode; title: string }) => (
 	<section className='flex flex-col gap-4'>
-		<h3 className='border-b border-foreground pb-2 text-xs font-semibold'>{title}</h3>
+		<h3 className='text-xs font-semibold'>{title}</h3>
 		{children}
 	</section>
 );

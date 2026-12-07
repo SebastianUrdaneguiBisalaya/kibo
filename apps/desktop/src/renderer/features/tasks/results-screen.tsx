@@ -30,7 +30,7 @@ export const ResultsScreen = ({ compresses, finished, onDone }: ResultsScreenPro
 				<h1 className='font-heading text-6xl font-medium tracking-tight'>{outputs.length === 0 ? t('results.nothing') : compresses ? `−${savedPercent}%` : t('results.ready')}</h1>
 				{compresses && outputs.length > 0 && <p className='text-muted-foreground'>{`${formatBytes(inputBytes, locale)} → ${formatBytes(outputBytes, locale)}`}</p>}
 			</div>
-			<ul className='flex flex-col border-t border-foreground'>
+			<ul className='flex flex-col'>
 				{outputs.map(output => (
 					<li className='flex items-center gap-4 border-b py-3 text-sm' key={output.path}>
 						<span className='min-w-0 flex-1 truncate'>{fileName(output.path)}</span>
