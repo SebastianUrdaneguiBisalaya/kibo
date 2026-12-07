@@ -3,8 +3,8 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { PDFDocument } from '@cantoo/pdf-lib';
-import { mergePdfsInputSchema } from './contract';
-import { mergePdfsTask } from './task';
+import { mergePdfsInputSchema, splitPdfInputSchema } from './contract';
+import { mergePdfsTask, splitPdfTask } from './task';
 import { writeTestPdf } from './test-pdfs';
 
 let dir = '';
@@ -37,5 +37,37 @@ describe('mergePdfsInputSchema', () => {
 	test('needs at least two PDFs', () => {
 		expect(mergePdfsInputSchema.safeParse({ outputDir: null, paths: ['/a.pdf'] }).success).toBe(false);
 		expect(mergePdfsInputSchema.safeParse({ outputDir: null, paths: ['/a.pdf', '/b.pdf'] }).success).toBe(true);
+	});
+});
+
+describe('splitPdfTask', () => {
+	test('saves the parts next to the original as -part-N and never overwrites', async () => {
+		const input = await writeTestPdf(path.join(dir, 'doc.pdf'), [100, 110, 120]);
+		const run = () =>
+			splitPdfTask(
+				{
+					outputDir: null,
+					path: input,
+					ranges: [
+						{ from: 1, to: 1 },
+						{ from: 2, to: 3 },
+					],
+				},
+				() => undefined
+			);
+
+		const one = await run();
+		expect(one.ok && one.value).toMatchObject({ outputs: [path.join(dir, 'doc-part-1.pdf'), path.join(dir, 'doc-part-2.pdf')] });
+		const two = await run();
+		expect(two.ok && two.value).toMatchObject({ outputs: [path.join(dir, 'doc-part-1-1.pdf'), path.join(dir, 'doc-part-2-1.pdf')] });
+	});
+});
+
+describe('splitPdfInputSchema', () => {
+	test('needs at least one range and pages from 1', () => {
+		const parse = (ranges: { from: number; to: number }[]) => splitPdfInputSchema.safeParse({ outputDir: null, path: '/a.pdf', ranges }).success;
+		expect(parse([])).toBe(false);
+		expect(parse([{ from: 0, to: 2 }])).toBe(false);
+		expect(parse([{ from: 1, to: 2 }])).toBe(true);
 	});
 });

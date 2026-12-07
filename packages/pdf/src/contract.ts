@@ -13,3 +13,21 @@ export const mergePdfsInputSchema = z.object({
 	paths: z.array(z.string()).min(2),
 });
 export type MergePdfsInput = z.output<typeof mergePdfsInputSchema>;
+
+/** The kind the main process passes to the task runner for splitting. */
+export const PDF_SPLIT_KIND = 'pdf.split';
+
+export const SPLIT_SUFFIX = '-part';
+
+/** A range of pages, 1-based and inclusive on both ends. */
+export const pageRangeSchema = z.object({ from: z.int().min(1), to: z.int().min(1) });
+export type PageRange = z.output<typeof pageRangeSchema>;
+
+export const splitPdfInputSchema = z.object({
+	/** Folder to save in; null saves the parts next to the original. */
+	outputDir: z.string().nullable(),
+	path: z.string(),
+	/** One file is made per range, in this order. */
+	ranges: z.array(pageRangeSchema).min(1),
+});
+export type SplitPdfInput = z.output<typeof splitPdfInputSchema>;

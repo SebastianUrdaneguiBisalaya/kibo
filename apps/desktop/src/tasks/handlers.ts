@@ -1,5 +1,5 @@
 import { compressImagesTask, IMAGE_COMPRESS_KIND } from '@kibo/image';
-import { mergePdfsTask, PDF_MERGE_KIND } from '@kibo/pdf';
+import { mergePdfsTask, PDF_MERGE_KIND, PDF_SPLIT_KIND, splitPdfTask } from '@kibo/pdf';
 import type { TaskHandler } from '@kibo/tasks';
 
 /**
@@ -9,4 +9,5 @@ import type { TaskHandler } from '@kibo/tasks';
 export const handlers: Record<string, TaskHandler> = {
 	[IMAGE_COMPRESS_KIND]: compressImagesTask,
 	[PDF_MERGE_KIND]: mergePdfsTask,
+	[PDF_SPLIT_KIND]: splitPdfTask,
 };
