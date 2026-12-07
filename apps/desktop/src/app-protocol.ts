@@ -1,6 +1,7 @@
 import { stat } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { isFromOrigin } from '@kibo/ipc';
 import { type CustomScheme, net, protocol } from 'electron';
 import { CSP_HEADER, contentSecurityPolicy } from './csp.js';
 
@@ -17,13 +18,7 @@ export const appScheme: CustomScheme = {
 };
 
 /** True only for the app's own origin; the only senders IPC handlers trust. */
-export const isTrustedUrl = (url: string): boolean => {
-	try {
-		return new URL(url).origin === APP_ORIGIN;
-	} catch {
-		return false;
-	}
-};
+export const isTrustedUrl = (url: string): boolean => isFromOrigin(url, APP_ORIGIN);
 
 const isFile = async (filePath: string): Promise<boolean> => {
 	try {
