@@ -1,5 +1,6 @@
 import { Button } from '@kibo/ui/components/button';
 import { FolderIcon, XIcon } from 'lucide-react';
+import { fileName } from '../../shared/format/file-name';
 import { useTranslate } from '../../shared/hooks/use-translate';
 
 /** Where the results are saved: next to each original, or in a folder chosen with the native dialog. */
@@ -15,7 +16,7 @@ export const OutputFolderField = ({ onChange, value }: { onChange: (folder: stri
 		<div className='flex items-center'>
 			<Button className='max-w-64 normal-case' onClick={() => void choose()} title={value ?? undefined} variant='outline'>
 				<FolderIcon />
-				<span className='truncate'>{value === null ? t('options.nextToOriginal') : value.split(/[/\\]/).filter(Boolean).at(-1)}</span>
+				<span className='truncate'>{value === null ? t('options.nextToOriginal') : fileName(value)}</span>
 			</Button>
 			{value !== null && (
 				<Button aria-label={t('options.nextToOriginal')} onClick={() => onChange(null)} size='icon' variant='ghost'>

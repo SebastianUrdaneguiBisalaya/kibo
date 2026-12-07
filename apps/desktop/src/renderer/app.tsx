@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { HomeScreen } from './features/home/home-screen';
 import { OnboardingScreen } from './features/onboarding/onboarding-screen';
+import { ResultsScreen } from './features/tasks/results-screen';
+import { useTasks } from './features/tasks/tasks-store';
 import { useLocale } from './shared/hooks/use-locale';
 import { useSystemTheme } from './shared/hooks/use-system-theme';
 import { useTranslateIssue } from './shared/hooks/use-translate-issue';
@@ -15,6 +17,12 @@ export const App = () => {
 	const loadIssue = useSettings(state => state.loadIssue);
 	const translateIssue = useTranslateIssue();
 	useSystemTheme();
+	const listen = useTasks(state => state.listen);
+	const dismiss = useTasks(state => state.dismiss);
+	const viewing = useTasks(state => state.viewing);
+	const task = useTasks(state => (state.viewing === null ? undefined : state.tasks[state.viewing]));
+
+	useEffect(() => listen(), [listen]);
 
 	useEffect(() => {
 		void load();
@@ -32,7 +40,7 @@ export const App = () => {
 
 	return (
 		<AppShell>
-			<HomeScreen />
+			{viewing !== null && task?.finished && task.details ? <ResultsScreen compresses={task.details.compresses} finished={task.finished} onDone={() => dismiss(viewing)} /> : <HomeScreen />}
 		</AppShell>
 	);
 };

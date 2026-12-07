@@ -12,6 +12,13 @@ import { OutputFolderField } from './output-folder-field';
 import { QualityField } from './quality-field';
 import { type OptionsTool, START_TASK } from './start-task';
 
+const LABELS: Record<OptionsTool, MessageKey> = {
+	compressImages: 'tools.compressImages',
+	compressPdf: 'tools.compressPdf',
+	powerpoint: 'tools.powerpoint',
+	word: 'tools.word',
+};
+
 const ACTIONS: Record<OptionsTool, MessageKey> = {
 	compressImages: 'options.compress',
 	compressPdf: 'options.compress',
@@ -20,13 +27,13 @@ const ACTIONS: Record<OptionsTool, MessageKey> = {
 };
 
 /** The options of the chosen tool and the button that starts it. Converting needs LibreOffice, offered here if missing. */
-export const ToolOptions = ({ onStarted, tool }: { onStarted: () => void; tool: OptionsTool }) => {
+export const ToolOptions = ({ tool }: { tool: OptionsTool }) => {
 	const files = useFiles(state => state.files);
 	const office = useLibreOffice(state => state.status?.state);
 	const loadOffice = useLibreOffice(state => state.load);
 	const [quality, setQuality] = useState(75);
 	const [outputDir, setOutputDir] = useState<string | null>(null);
-	const { issue, start, starting } = useStartTask(onStarted);
+	const { issue, start, starting } = useStartTask();
 	const t = useTranslate();
 	const translateIssue = useTranslateIssue();
 
@@ -37,13 +44,18 @@ export const ToolOptions = ({ onStarted, tool }: { onStarted: () => void; tool: 
 		if (converts) void loadOffice();
 	}, [converts, loadOffice]);
 
+	const run = () => {
+		const paths = files.map(file => file.path);
+		return start({ compresses, label: LABELS[tool], paths }, () => START_TASK[tool]({ outputDir, paths, quality }));
+	};
+
 	return (
 		<section className='flex flex-col gap-4'>
 			{converts && office !== undefined && office !== 'installed' && <LibreOfficeDownload />}
 			<div className='flex items-center justify-end gap-6'>
 				{compresses && <QualityField onChange={setQuality} value={quality} />}
 				<OutputFolderField onChange={setOutputDir} value={outputDir} />
-				<Button disabled={starting || (converts && office !== 'installed')} onClick={() => void start(() => START_TASK[tool]({ outputDir, paths: files.map(file => file.path), quality }))}>
+				<Button disabled={starting || (converts && office !== 'installed')} onClick={() => void run()}>
 					{t(ACTIONS[tool])}
 				</Button>
 			</div>

@@ -15,4 +15,5 @@ export {
 	workerMessageSchema,
 } from './messages';
 export { createTaskRunner, type TaskRunner, type TaskRunnerOptions, type TaskWorker } from './runner';
+export { applyTaskEvent, EMPTY_TASK, type FinishedTask, filePercent, type TaskView, totalSizes } from './view';
 export { runTaskWorker, type TaskHandler, type WorkerPort } from './worker';
