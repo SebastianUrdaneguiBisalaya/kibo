@@ -9,6 +9,8 @@ import { useTranslateIssue } from '../../shared/hooks/use-translate-issue';
 import { useFiles } from '../../shared/stores/files-store';
 import { useSettings } from '../../shared/stores/settings-store';
 import { ToolOptions } from '../options/tool-options';
+import { MergeEditor } from '../pdf-editor/merge-editor';
+import { SplitEditor } from '../pdf-editor/split-editor';
 import { DropZone } from './drop-zone';
 import { FileList } from './file-list';
 import { ToolGrid } from './tool-grid';
@@ -34,6 +36,16 @@ export const HomeScreen = () => {
 		locale
 	);
 
+	// Merging and splitting need room for the pages, so they take over the screen.
+	const back = () => setChosen(null);
+	const done = () => {
+		setChosen(null);
+		setStarted(true);
+	};
+	const [first] = files;
+	if (selected === 'merge') return <MergeEditor files={files} onBack={back} onStarted={done} />;
+	if (selected === 'split') return first === undefined ? null : <SplitEditor file={first} onBack={back} onStarted={done} />;
+
 	return (
 		<div className='flex flex-col gap-7'>
 			{files.length === 0 ? (
@@ -51,7 +63,7 @@ export const HomeScreen = () => {
 			{files.length > 0 && <FileList />}
 			{started && files.length === 0 && <p className='text-sm text-muted-foreground'>{t('home.started')}</p>}
 			<ToolGrid onSelect={setChosen} selected={selected} />
-			{selected !== null && selected !== 'merge' && selected !== 'split' && <ToolOptions key={selected} onStarted={() => setStarted(true)} tool={selected} />}
+			{selected !== null && <ToolOptions key={selected} onStarted={() => setStarted(true)} tool={selected} />}
 		</div>
 	);
 };

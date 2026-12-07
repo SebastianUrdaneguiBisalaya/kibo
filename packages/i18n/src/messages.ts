@@ -1,6 +1,17 @@
 import { DEFAULT_LOCALE, type Locale } from './index';
 
 const en = {
+	'editor.back': 'Back',
+	'merge.action': 'Merge {count} pages',
+	'merge.hint': 'Drag the pages, or type the position of each one.',
+	'merge.position': 'Position of page {page} of {name}',
+	'split.action': 'Split into {count} files',
+	'split.add': 'Add range',
+	'split.from': 'from',
+	'split.hint': '{name} · each range becomes a file',
+	'split.part': 'Part {number}',
+	'split.remove': 'Remove part {number}',
+	'split.to': 'to',
 	'home.started': 'Started. You will get a notification when your files are ready.',
 	'libreoffice.about': 'For Word and PowerPoint. {size} download.',
 	'libreoffice.aboutInstalled': 'For Word and PowerPoint. {size} download, takes {installed}.',
@@ -80,6 +91,17 @@ const en = {
 export type MessageKey = keyof typeof en;
 
 const es: Record<MessageKey, string> = {
+	'editor.back': 'Volver',
+	'merge.action': 'Unir {count} páginas',
+	'merge.hint': 'Arrastra las páginas o escribe la posición de cada una.',
+	'merge.position': 'Posición de la página {page} de {name}',
+	'split.action': 'Dividir en {count} archivos',
+	'split.add': 'Añadir rango',
+	'split.from': 'de',
+	'split.hint': '{name} · cada rango será un archivo',
+	'split.part': 'Parte {number}',
+	'split.remove': 'Quitar la parte {number}',
+	'split.to': 'a',
 	'home.started': 'En marcha. Recibirás una notificación cuando tus archivos estén listos.',
 	'libreoffice.about': 'Para Word y PowerPoint. Descarga de {size}.',
 	'libreoffice.aboutInstalled': 'Para Word y PowerPoint. Descarga {size}, ocupa {installed}.',
