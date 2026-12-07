@@ -3,7 +3,7 @@ import { type AppUpdateStatus, appUpdateStatusSchema, fail, type JsonValue, pars
 import type { FileInfo, Thumbnail, ThumbnailsInput } from '@kibo/files/contract';
 import type { CompressImagesInput, ConvertImagesInput } from '@kibo/image/contract';
 import type { ConvertToPdfInput } from '@kibo/office/contract';
-import type { CompressPdfsInput, MergePdfsInput, OrganizePdfInput, PdfFromImagesInput, PdfToImagesInput, SplitPdfInput, StampPdfsInput } from '@kibo/pdf/contract';
+import type { CompressPdfsInput, MergePdfsInput, OrganizePdfInput, PasswordPdfsInput, PdfFromImagesInput, PdfToImagesInput, SplitPdfInput, StampPdfsInput } from '@kibo/pdf/contract';
 import type { Settings, SettingsPatch } from '@kibo/settings';
 import { type TaskEvent, taskEventSchema } from '@kibo/tasks';
 import { z } from 'zod';
@@ -55,6 +55,8 @@ export type DesktopApi = {
 		/** `path` must come from `files.pickFiles` and `outputDir` from `files.pickFolder`. */
 		organize: (input: OrganizePdfInput) => Promise<Result<{ taskId: string }>>;
 		/** `path` must come from `files.pickFiles` and `outputDir` from `files.pickFolder`. */
+		protect: (input: PasswordPdfsInput) => Promise<Result<{ taskId: string }>>;
+		unlock: (input: PasswordPdfsInput) => Promise<Result<{ taskId: string }>>;
 		stamp: (input: StampPdfsInput) => Promise<Result<{ taskId: string }>>;
 		/** `path` must come from `files.pickFiles` and `outputDir` from `files.pickFolder`. */
 		split: (input: SplitPdfInput) => Promise<Result<{ taskId: string }>>;
@@ -132,6 +134,8 @@ export const createDesktopApi = (transport: Transport): DesktopApi => {
 			organize: input => call(CHANNELS.pdf.organize, input),
 			split: input => call(CHANNELS.pdf.split, input),
 			stamp: input => call(CHANNELS.pdf.stamp, input),
+			protect: input => call(CHANNELS.pdf.protect, input),
+			unlock: input => call(CHANNELS.pdf.unlock, input),
 			toImages: input => call(CHANNELS.pdf.toImages, input),
 		},
 		settings: {

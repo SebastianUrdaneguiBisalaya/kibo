@@ -41,7 +41,7 @@ export const TaskToast = ({ id }: { id: string }) => {
 						const progress = task.files[path];
 						const percent = filePercent(progress);
 						return (
-							<li className='flex flex-col gap-2 border-t px-4 py-3 text-xs' key={path}>
+							<li className='flex flex-col gap-2 px-4 py-3 text-xs' key={path}>
 								<span className='flex items-center justify-between gap-3'>
 									<span className='truncate'>{fileName(path)}</span>
 									{percent === null ? <Spinner /> : <span className='font-mono text-muted-foreground'>{progress === undefined ? t('tasks.waiting') : `${percent}%`}</span>}
@@ -53,7 +53,7 @@ export const TaskToast = ({ id }: { id: string }) => {
 				</ul>
 			)}
 			{task.finished !== null && (
-				<div className='flex flex-col gap-2 border-t px-4 py-3'>
+				<div className='flex flex-col gap-2 px-4 py-3'>
 					{failure === undefined ? <Button onClick={() => view(id)}>{t('tasks.viewResults')}</Button> : <FieldError>{translateIssue(failure)}</FieldError>}
 				</div>
 			)}

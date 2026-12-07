@@ -16,20 +16,25 @@ export {
 	PAGE_IMAGE_DPI,
 	PAGE_IMAGE_FORMATS,
 	PAGE_IMAGE_RESOLUTIONS,
+	PASSWORD_MAX_LENGTH,
 	type PageImageFormat,
 	type PageImageResolution,
 	type PageRange,
+	type PasswordPdfsInput,
 	PDF_COMPRESS_KIND,
 	PDF_FROM_IMAGES_KIND,
 	PDF_IMAGE_EXTENSIONS,
 	PDF_MERGE_KIND,
 	PDF_ORGANIZE_KIND,
+	PDF_PROTECT_KIND,
 	PDF_SPLIT_KIND,
 	PDF_STAMP_KIND,
 	PDF_TO_IMAGES_KIND,
+	PDF_UNLOCK_KIND,
 	type PdfFromImagesInput,
 	type PdfToImagesInput,
 	pageRangeSchema,
+	passwordPdfsInputSchema,
 	pdfFromImagesInputSchema,
 	pdfToImagesInputSchema,
 	ROTATIONS,
@@ -48,7 +53,8 @@ export {
 export { countPdfPages } from './count-pages';
 export { type PdfFromImages, pdfFromImages } from './from-images';
 export { type MergedPdf, mergePdfs } from './merge';
+export { protectPdf, unlockPdf } from './password';
 export { type SplitPart, splitPdf } from './split';
 export { stampPdf } from './stamp';
-export { compressPdfsTask, mergePdfsTask, organizePdfTask, pdfFromImagesTask, pdfToImagesTask, splitPdfTask, stampPdfsTask } from './task';
+export { compressPdfsTask, mergePdfsTask, organizePdfTask, pdfFromImagesTask, pdfToImagesTask, protectPdfsTask, splitPdfTask, stampPdfsTask, unlockPdfsTask } from './task';
 export { pdfToImages } from './to-images';

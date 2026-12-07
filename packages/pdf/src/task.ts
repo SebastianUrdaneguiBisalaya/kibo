@@ -9,6 +9,7 @@ import {
 	mergePdfsInputSchema,
 	organizePdfInputSchema,
 	PAGE_IMAGE_DPI,
+	passwordPdfsInputSchema,
 	pdfFromImagesInputSchema,
 	pdfToImagesInputSchema,
 	SPLIT_SUFFIX,
@@ -17,6 +18,7 @@ import {
 } from './contract';
 import { pdfFromImages } from './from-images';
 import { mergePdfs } from './merge';
+import { protectPdf, unlockPdf } from './password';
 import { type SplitPart, splitPdf } from './split';
 import { stampPdf } from './stamp';
 import { pdfToImages } from './to-images';
@@ -170,3 +172,31 @@ export const stampPdfsTask: TaskHandler = async (rawInput, report) => {
 	if (outputs.length === 0 && issues.length > 0) return { error: { code: 'internal', issues }, ok: false };
 	return { ok: true, value: { issues, outputs } };
 };
+
+const passwordTask =
+	(apply: typeof protectPdf, suffix: string): TaskHandler =>
+	async (rawInput, report) => {
+		const parsed = parseWith(passwordPdfsInputSchema, rawInput);
+		if (!parsed.ok) return parsed;
+		const { outputDir, password, paths } = parsed.value;
+
+		const outputs: OutputFile[] = [];
+		const issues: Issue[] = [];
+		for (const input of paths) {
+			report({ file: input, state: 'working', step: null });
+			const output = await outputPath({ input, outputDir: outputDir ?? undefined, suffix });
+			const result = await apply({ input, output, password });
+			if (result.ok) outputs.push(await describeOutput([input], result.value.output));
+			else issues.push(...result.error.issues);
+			report({ file: input, state: result.ok ? 'done' : 'failed', step: null });
+		}
+
+		if (outputs.length === 0 && issues.length > 0) return { error: { code: 'internal', issues }, ok: false };
+		return { ok: true, value: { issues, outputs } };
+	};
+
+/** Protects each PDF with the password, saved with the `-protected` suffix; one that fails does not stop the rest. */
+export const protectPdfsTask: TaskHandler = passwordTask(protectPdf, '-protected');
+
+/** Removes the password of each PDF, saved with the `-unlocked` suffix; one that fails does not stop the rest. */
+export const unlockPdfsTask: TaskHandler = passwordTask(unlockPdf, '-unlocked');

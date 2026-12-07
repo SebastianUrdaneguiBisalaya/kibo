@@ -4,7 +4,7 @@
 
 # Kibo
 
-**Compress, convert, merge and split your files without uploading them anywhere.**
+**Compress, convert, edit and protect your images and PDFs without uploading them anywhere.**
 
 An open-source, local-first desktop alternative to iLovePDF for macOS and Windows.
 
@@ -20,7 +20,7 @@ An open-source, local-first desktop alternative to iLovePDF for macOS and Window
 | Tool                      | Input                          | Result                                           |
 | ------------------------- | ------------------------------ | ------------------------------------------------ |
 | **Compress images**       | PNG, JPG, WebP, AVIF, GIF, SVG | Smaller files in the same format                 |
-| **Convert and resize**    | PNG, JPG, WebP, AVIF, GIF      | PNG, JPG, WebP or AVIF, smaller if you want      |
+| **Convert and resize**    | PNG, JPG, WebP, AVIF, GIF      | PNG, JPG, WebP or AVIF, shrunk if you want       |
 | **Images to PDF**         | PNG, JPG, WebP, AVIF, GIF      | One PDF with a page per image, in your order     |
 | **Compress PDF**          | PDF                            | Recompresses the images inside                   |
 | **PDF to images**         | PDF                            | A JPG or PNG per page                            |
@@ -28,10 +28,12 @@ An open-source, local-first desktop alternative to iLovePDF for macOS and Window
 | **Organize PDF**          | PDF                            | Pages rotated, deleted, reordered or extracted   |
 | **Split PDF**             | PDF                            | One file per page range                          |
 | **Watermark and numbers** | PDF                            | A text watermark and page numbers on every page  |
+| **Protect PDF**           | PDF                            | A copy that asks for a password (AES-256)        |
+| **Unlock PDF**            | PDF and its password           | A copy without password                          |
 | **Word to PDF**           | DOC, DOCX                      | PDF (needs LibreOffice)                          |
 | **PowerPoint to PDF**     | PPT, PPTX                      | PDF (needs LibreOffice)                          |
 
-Originals are never overwritten. Password protected PDFs are not supported, and PDFs made mostly of text barely shrink.
+Originals are never overwritten. Passwords are never saved, and Kibo never tries to guess one. The other PDF tools need an unlocked copy. PDFs made mostly of text barely shrink.
 
 ## Private by design
 
@@ -96,8 +98,8 @@ packages/
   ipc/         Contract between the interface and the main process
   files/       Output paths and file access rules
   tasks/       Queue, progress and cancellation
-  image/       Image compression
-  pdf/         Merge, split, compress and page thumbnails
+  image/       Image compression, conversion and resizing
+  pdf/         Merge, split, organize, compress, stamp, passwords and thumbnails
   office/      Documents to PDF
   components/  Optional downloads
   settings/    Local settings
@@ -105,8 +107,10 @@ packages/
   ui/          Components and theme
 ```
 
-**Built with** Electron, TypeScript, React, Tailwind CSS, shadcn/ui, sharp, SVGO, pdf-lib and PDFium.
+**Built with** Electron, TypeScript, React, Tailwind CSS, shadcn/ui, sharp, SVGO, pdf-lib, PDFium and qpdf.
 
 ## License
 
 [MIT](LICENSE) © Sebastian Marat Urdanegui Bisalaya
+
+Bundled third-party software keeps its own license; see [third-party licenses](apps/desktop/public/third-party-licenses.txt).

@@ -13,6 +13,7 @@ import { useFiles } from '../../shared/stores/files-store';
 import { LibreOfficeCard } from '../libreoffice/libreoffice-card';
 import { useLibreOffice } from '../libreoffice/libreoffice-store';
 import { OutputFolderField } from './output-folder-field';
+import { PasswordFields } from './password-fields';
 import { QualityField } from './quality-field';
 import { NEW_STAMP, StampFields } from './stamp-fields';
 import { type OptionsTool, START_TASK } from './start-task';
@@ -24,6 +25,8 @@ const LABELS: Record<OptionsTool, MessageKey> = {
 	pdfToImages: 'tools.pdfToImages',
 	powerpoint: 'tools.powerpoint',
 	stamp: 'tools.stamp',
+	protect: 'tools.protect',
+	unlock: 'tools.unlock',
 	word: 'tools.word',
 };
 
@@ -34,6 +37,8 @@ const ACTIONS: Record<OptionsTool, MessageKey> = {
 	pdfToImages: 'options.export',
 	powerpoint: 'options.convert',
 	stamp: 'stamp.action',
+	protect: 'password.protect',
+	unlock: 'password.unlock',
 	word: 'options.convert',
 };
 
@@ -51,6 +56,10 @@ export const ToolOptions = ({ tool }: { tool: OptionsTool }) => {
 	const maxSide = side === '' ? null : Math.min(Number(side), 20_000);
 	// With nothing to change, the result would only be a copy.
 	const unchanged = (tool === 'convertImages' && imageFormat === 'original' && !maxSide) || (tool === 'stamp' && stamp.text.trim() === '' && stamp.numbers === 'none');
+	const [password, setPassword] = useState('');
+	const [repeated, setRepeated] = useState('');
+	// A typo in a new password would lock the copy, so it is written twice.
+	const passwordMissing = (tool === 'protect' || tool === 'unlock') && (password === '' || (tool === 'protect' && password !== repeated));
 	const [outputDir, setOutputDir] = useState<string | null>(null);
 	const { issue, start, starting } = useStartTask();
 	const t = useTranslate();
@@ -72,7 +81,7 @@ export const ToolOptions = ({ tool }: { tool: OptionsTool }) => {
 
 	const run = () => {
 		const paths = files.map(file => file.path);
-		return start({ compresses, label: LABELS[tool], paths }, () => START_TASK[tool]({ format, imageFormat, maxSide: maxSide || null, outputDir, paths, quality, resolution, stamp }));
+		return start({ compresses, label: LABELS[tool], paths }, () => START_TASK[tool]({ format, imageFormat, maxSide: maxSide || null, outputDir, paths, password, quality, resolution, stamp }));
 	};
 
 	return (
@@ -99,6 +108,7 @@ export const ToolOptions = ({ tool }: { tool: OptionsTool }) => {
 					</label>
 				</div>
 			)}
+			{(tool === 'protect' || tool === 'unlock') && <PasswordFields onChange={setPassword} onRepeatedChange={tool === 'protect' ? setRepeated : null} repeated={repeated} value={password} />}
 			{tool === 'stamp' && <StampFields onChange={setStamp} value={stamp} />}
 			{tool === 'pdfToImages' && (
 				<div className='flex flex-col gap-3 text-xs'>
@@ -114,7 +124,7 @@ export const ToolOptions = ({ tool }: { tool: OptionsTool }) => {
 			<div className='flex items-center justify-end gap-6'>
 				{compresses && <QualityField onChange={setQuality} value={quality} />}
 				<OutputFolderField onChange={setOutputDir} value={outputDir} />
-				<Button disabled={starting || unchanged || (converts && office !== 'installed')} onClick={() => void run()}>
+				<Button disabled={starting || unchanged || passwordMissing || (converts && office !== 'installed')} onClick={() => void run()}>
 					{t(ACTIONS[tool])}
 				</Button>
 			</div>

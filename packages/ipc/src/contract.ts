@@ -3,7 +3,16 @@ import { appUpdateStatusSchema, type JsonValue } from '@kibo/core';
 import { fileInfoSchema, thumbnailSchema, thumbnailsInputSchema } from '@kibo/files/contract';
 import { compressImagesInputSchema, convertImagesInputSchema } from '@kibo/image/contract';
 import { convertToPdfInputSchema } from '@kibo/office/contract';
-import { compressPdfsInputSchema, mergePdfsInputSchema, organizePdfInputSchema, pdfFromImagesInputSchema, pdfToImagesInputSchema, splitPdfInputSchema, stampPdfsInputSchema } from '@kibo/pdf/contract';
+import {
+	compressPdfsInputSchema,
+	mergePdfsInputSchema,
+	organizePdfInputSchema,
+	passwordPdfsInputSchema,
+	pdfFromImagesInputSchema,
+	pdfToImagesInputSchema,
+	splitPdfInputSchema,
+	stampPdfsInputSchema,
+} from '@kibo/pdf/contract';
 import { settingsPatchSchema, settingsSchema } from '@kibo/settings';
 import { z } from 'zod';
 
@@ -72,6 +81,10 @@ export const CHANNELS = {
 		organize: channel('pdf:organize', organizePdfInputSchema, z.object({ taskId: z.string() })),
 		/** Starts adding a watermark and/or page numbers to the picked PDFs; progress arrives as task events. */
 		stamp: channel('pdf:stamp', stampPdfsInputSchema, z.object({ taskId: z.string() })),
+		/** Starts saving password protected copies of the picked PDFs; progress arrives as task events. */
+		protect: channel('pdf:protect', passwordPdfsInputSchema, z.object({ taskId: z.string() })),
+		/** Starts saving copies without password, given the password that opens the PDFs. */
+		unlock: channel('pdf:unlock', passwordPdfsInputSchema, z.object({ taskId: z.string() })),
 		/** Starts splitting the picked PDF into one file per page range; progress arrives as task events. */
 		split: channel('pdf:split', splitPdfInputSchema, z.object({ taskId: z.string() })),
 		/** Starts saving every page of the picked PDFs as an image; progress arrives as task events. */
