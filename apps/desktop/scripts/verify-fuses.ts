@@ -6,7 +6,7 @@ import { fuseProblems } from '../src/release-fuses';
 
 const RELEASE_DIR = path.join(import.meta.dir, '..', 'release');
 // electron-builder's unpacked output for each platform and architecture.
-const CANDIDATES = ['mac/Kibo.app', 'mac-arm64/Kibo.app', 'win-unpacked/Tempi.exe', 'linux-unpacked/kibo'];
+const CANDIDATES = ['mac/Kibo.app', 'mac-arm64/Kibo.app', 'win-unpacked/Kibo.exe'];
 
 const apps = CANDIDATES.map(candidate => path.join(RELEASE_DIR, candidate)).filter(existsSync);
 if (apps.length === 0) {

@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help install dev-desktop dev-www build build-renderer dist-mac dist-win dist-linux verify-fuses add-ui test typecheck lint format check clean
+.PHONY: help install dev-desktop dev-www build build-renderer dist-mac dist-win verify-fuses add-ui test typecheck lint format check clean
 
 help: ## List available targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -24,9 +24,6 @@ dist-mac: ## Package the desktop app for macOS
 
 dist-win: ## Package the desktop app for Windows
 	bun run --filter @kibo/desktop dist:win
-
-dist-linux: ## Package the desktop app for Linux
-	bun run --filter @kibo/desktop dist:linux
 
 verify-fuses: ## Check the Electron Fuses of the packaged app
 	bun run --filter @kibo/desktop verify:fuses
