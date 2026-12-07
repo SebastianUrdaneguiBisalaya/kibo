@@ -9,6 +9,7 @@ import { useTranslateIssue } from '../../shared/hooks/use-translate-issue';
 import { useFiles } from '../../shared/stores/files-store';
 import { useSettings } from '../../shared/stores/settings-store';
 import { ToolOptions } from '../options/tool-options';
+import { ImagesEditor } from '../pdf-editor/images-editor';
 import { MergeEditor } from '../pdf-editor/merge-editor';
 import { SplitEditor } from '../pdf-editor/split-editor';
 import { DropZone } from './drop-zone';
@@ -35,9 +36,10 @@ export const HomeScreen = () => {
 		locale
 	);
 
-	// Merging and splitting need room for the pages, so they take over the screen.
+	// Tools that work on pages need room for them, so they take over the screen.
 	const back = () => setChosen(null);
 	const [first] = files;
+	if (selected === 'imagesToPdf') return <ImagesEditor files={files} onBack={back} onStarted={back} />;
 	if (selected === 'merge') return <MergeEditor files={files} onBack={back} onStarted={back} />;
 	if (selected === 'split') return first === undefined ? null : <SplitEditor file={first} onBack={back} onStarted={back} />;
 

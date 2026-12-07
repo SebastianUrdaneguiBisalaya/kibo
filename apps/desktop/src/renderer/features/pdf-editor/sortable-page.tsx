@@ -1,12 +1,14 @@
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Input } from '@kibo/ui/components/input';
-import { useTranslate } from '../../shared/hooks/use-translate';
 import { PageThumbnail } from './page-thumbnail';
 
 type SortablePageProps = {
 	id: string;
-	name: string;
+	/** Shown under the picture. */
+	label: string;
+	/** Names the position field. */
+	positionLabel: string;
 	onMove: (position: number) => void;
 	page: number;
 	path: string;
@@ -16,9 +18,8 @@ type SortablePageProps = {
 };
 
 /** A page that can be dragged to its place, or sent there by typing the position. */
-export const SortablePage = ({ id, name, onMove, page, path, position, total }: SortablePageProps) => {
+export const SortablePage = ({ id, label, onMove, page, path, position, positionLabel, total }: SortablePageProps) => {
 	const { attributes, isDragging, listeners, setNodeRef, transform, transition } = useSortable({ id });
-	const t = useTranslate();
 
 	const move = (value: string) => {
 		const wanted = Number.parseInt(value, 10);
@@ -31,9 +32,11 @@ export const SortablePage = ({ id, name, onMove, page, path, position, total }: 
 			<div className='cursor-grab touch-none active:cursor-grabbing' {...attributes} {...listeners}>
 				<PageThumbnail page={page} path={path} />
 			</div>
-			<span className='truncate text-xs text-muted-foreground' title={name}>{`${name} · ${page}`}</span>
+			<span className='truncate text-xs text-muted-foreground' title={label}>
+				{label}
+			</span>
 			<Input
-				aria-label={t('merge.position', { name, page })}
+				aria-label={positionLabel}
 				className='h-8 text-center font-mono'
 				defaultValue={position}
 				inputMode='numeric'

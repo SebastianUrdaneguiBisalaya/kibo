@@ -1,6 +1,15 @@
 import { DEFAULT_LOCALE, type Locale } from './index';
 
 const en = {
+	'groups.documents': 'Documents',
+	'groups.images': 'Images',
+	'groups.pdf': 'PDF',
+	'image.invalidFile': 'This image cannot be read. It may be damaged.',
+	'images.action': 'Create PDF',
+	'images.hint': 'Drag the images, or type the position of each one.',
+	'images.position': 'Position of {name}',
+	'tools.imagesToPdf': 'Images to PDF',
+	'tools.imagesToPdfHint': 'One page per image',
 	'recovery.description': 'Reload Kibo to continue. Your original files are not affected.',
 	'recovery.reload': 'Reload',
 	'recovery.title': 'Something went wrong',
@@ -133,6 +142,15 @@ const en = {
 export type MessageKey = keyof typeof en;
 
 const es: Record<MessageKey, string> = {
+	'groups.documents': 'Documentos',
+	'groups.images': 'Imágenes',
+	'groups.pdf': 'PDF',
+	'image.invalidFile': 'No se puede leer esta imagen. Puede estar dañada.',
+	'images.action': 'Crear PDF',
+	'images.hint': 'Arrastra las imágenes o escribe la posición de cada una.',
+	'images.position': 'Posición de {name}',
+	'tools.imagesToPdf': 'Imágenes a PDF',
+	'tools.imagesToPdfHint': 'Una página por imagen',
 	'recovery.description': 'Recarga Kibo para continuar. Tus archivos originales no se ven afectados.',
 	'recovery.reload': 'Recargar',
 	'recovery.title': 'Algo salió mal',
