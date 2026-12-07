@@ -5,7 +5,7 @@ Rules for anyone (human or agent) changing this repo. They are rules, not sugges
 ## Project
 
 - Kibo is an open-source (MIT), local-first, fully offline desktop alternative to iLovePDF. Files never leave the user's machine and no feature needs a network.
-- Stack: Electron, TypeScript, React, Tailwind and shadcn/ui, all on Bun.
+- Stack: Electron, TypeScript, React, Tailwind and shadcn/ui, all on Bun. There is no Vite and no dev server: Bun bundles the renderer (`apps/desktop/scripts/build-renderer.ts`, with `bun-plugin-tailwind`) into `apps/desktop/dist/renderer`, and Electron loads it from `app://kibo` in development and in production.
 - Planned tools: compress images (PNG, JPG and the other common formats), merge PDFs, split PDFs, convert Word, PowerPoint (and similar) to PDF, and compress other file types.
 - Optional local onboarding: the user's name and profile picture, kept locally. Do not add a database for it; use a small local settings file. Add `packages/database` (SQLite + Drizzle: tables, migrations, services) only when a feature really needs to persist structured data.
 - Documentation, code comments, JSDoc, commit messages, issues and PRs are written in English. Only the chat with the maintainer may be in Spanish.
@@ -43,7 +43,8 @@ apps/
   desktop/     Electron app: main process, preload, renderer, electron-builder config
   www/         Landing page (Next.js). Out of scope for now.
 packages/
-  core/        Shared types, zod schemas, errors and ports used by every other package
+  core/        Shared types, zod schemas, `Result`/`DomainError` and update helpers used by every other package
+  ipc/         IPC contract (channels, zod schemas), validated handler registration and the preload API factory
   i18n/        English and Spanish translations and locale helpers; the only place with i18n logic
   ui/          shadcn/ui components, theme and styles; the only place components live
   image/       Image compression (PNG, JPG, WebP, ...)
@@ -52,7 +53,8 @@ packages/
   database/    (only if needed) SQLite + Drizzle: tables, migrations, services
 ```
 
-- Each piece of business logic lives in its own package under `packages/`, never inside an app. The app only wires packages together through IPC.
+- Each piece of business logic lives in its own package under `packages/`, never inside an app. `apps/desktop` only wires packages together: `src/ipc/register-ipc.ts` connects each channel to its service, and `src/preload.ts` only passes `ipcRenderer` to `createDesktopApi` from `@kibo/ipc`.
+- The renderer lives in `apps/desktop/src/renderer` (own `tsconfig.json` with DOM types). It reaches the main process only through `window.desktop`.
 - Create a package only for a distinct responsibility. Shared code goes in `packages/core`.
 - Use kebab-case file names, named exports only (no default exports unless a framework requires one), and import a package only from its public `index.ts`.
 - Internationalization: English and Spanish only, with all logic in `packages/i18n`. Backend packages never produce user-facing text: they return error keys and the UI translates them.
@@ -79,23 +81,25 @@ packages/
 - Name channels `domain:action`, for example `pdf:merge`. One handler per channel.
 - The preload exposes small typed functions with `contextBridge`. Never expose `ipcRenderer`, Node modules or a generic `invoke(channel, ...)`.
 - In every handler, check `event.senderFrame.url` against the trusted origin and validate the payload with zod. Pass only plain serializable data and return results instead of throwing.
-- Load only the packaged app or the dev server. Send every other URL to `shell.openExternal` through `setWindowOpenHandler` and `will-navigate`.
+- Load only `app://kibo` (`src/app-protocol.ts`), which serves `dist/renderer` and sets the Content-Security-Policy (`src/csp.ts`) on every response. Never load a localhost server. Send every other URL to `shell.openExternal` through `setWindowOpenHandler` and `will-navigate`.
 - Deny permission requests by default (`setPermissionRequestHandler`, `setPermissionCheckHandler`).
 - Set a strict Content-Security-Policy. Never load remote scripts and never use `eval` or `new Function`.
 - Let the user pick files and folders with the native dialogs; never accept arbitrary paths from the renderer without validating them.
 - Enable Electron Fuses in release builds: `RunAsNode` and `EnableNodeOptionsEnvironmentVariable` off, `OnlyLoadAppFromAsar` on. `bun run --filter @kibo/desktop verify:fuses` checks the packaged app.
 - Use native notifications (`Notification`) to tell the user a task finished (compressed, saved). No tray or menu bar.
 - Keep Electron on a supported major version.
+- Never leave a process running. Closing the app (Cmd+Q, window close on Windows/Linux) or stopping `bun run dev:desktop` (Ctrl+C, `kill`, closing the terminal) must stop Electron and every watcher; `main.ts` quits on `SIGINT`/`SIGTERM`/`SIGHUP` and `scripts/dev-runner.ts` stops the watchers. If you launch Electron yourself to check something, stop it afterwards and confirm with `pgrep` that nothing is left.
 
 ## Release
 
 - Releases are built by `.github/workflows/release.yml` when a `v*` tag matching `apps/desktop/package.json` is pushed. It packages macOS, Windows and Linux and creates a draft GitHub Release.
 - Builds are ad-hoc signed only (`mac.identity: "-"`): there is no Apple Developer or Play Store account. Do not add notarization or signing certificates.
-- Auto-update uses `electron-updater` where ad-hoc signing allows it; on macOS the app should point the user at the new download instead.
+- Updates (`apps/desktop/src/updates`): Windows and the Linux AppImage download in the background with `electron-updater`. On macOS (ad-hoc signed) and Linux packages the app only checks the latest GitHub Release; the user confirms and downloads it by hand. Icons live in `apps/desktop/public` (`kibo-icon-mac.icns`, `kibo-icon.ico`, `kibo-icon.png`).
 
 ## Testing
 
-- Use `bun test` only (`import { describe, expect, test } from 'bun:test'`). Do not add Jest, Vitest, Playwright, Puppeteer or similar.
+- Use `bun test` only (`import { describe, expect, test } from 'bun:test'`). Do not add Jest, Vitest or similar.
+- Never install Playwright, Puppeteer or any other browser or UI automation tool, not even temporarily or as a dev dependency. The maintainer does all visual testing by hand.
 - Test only the services in `packages/*`, and only the relevant functions. Never test the frontend or components; the maintainer tests the UI by hand.
 - Colocate tests as `*.test.ts` next to the code.
 - Every time you finish a function, propose which tests are the most relevant and which are not worth it, then wait for the maintainer to say which to write. Do not write tests that were not approved.

@@ -1,0 +1,21 @@
+{
+  "name": "@kibo/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shared types, errors and zod schemas used by every Kibo package.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "bun test --pass-with-no-tests",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}

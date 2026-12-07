@@ -1,0 +1,36 @@
+import { appUpdateStatusSchema, type JsonValue } from '@kibo/core';
+import { z } from 'zod';
+
+/** One request/response channel: its `domain:action` name, the payload it accepts and the value it answers with. */
+export type ChannelSpec<P extends z.ZodType<JsonValue> = z.ZodType<JsonValue>, V extends z.ZodType<JsonValue> = z.ZodType<JsonValue>> = {
+	name: string;
+	payload: P;
+	value: V;
+};
+
+const channel = <P extends z.ZodType<JsonValue>, V extends z.ZodType<JsonValue>>(name: string, payload: P, value: V): ChannelSpec<P, V> => ({ name, payload, value });
+
+export const appInfoSchema = z.object({
+	name: z.string(),
+	platform: z.enum(['darwin', 'linux', 'win32']),
+	version: z.string(),
+});
+export type AppInfo = z.output<typeof appInfoSchema>;
+
+/**
+ * Request/response channels, named `domain:action`, one handler each in the main process. The main process validates a
+ * payload with `payload`, and the preload validates the answer with `value`, so nothing crosses IPC unchecked.
+ */
+export const CHANNELS = {
+	app: { info: channel('app:info', z.null(), appInfoSchema) },
+	updates: {
+		check: channel('updates:check', z.null(), appUpdateStatusSchema),
+		install: channel('updates:install', z.null(), z.null()),
+		status: channel('updates:status', z.null(), appUpdateStatusSchema),
+	},
+} as const;
+
+/** Channels the main process pushes to the renderer. */
+export const PUSH_CHANNELS = {
+	updates: { status: 'updates:status-changed' },
+} as const;

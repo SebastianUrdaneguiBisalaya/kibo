@@ -1,2 +1,4 @@
 [install]
 linker = "hoisted"
+# Peer dependencies are not installed automatically: bun-plugin-tailwind peers on the `bun` npm package, which would shadow the real binary.
+peer = false
