@@ -3,6 +3,7 @@ export {
 	COMPRESSED_SUFFIX,
 	type CompressPdfsInput,
 	compressPdfsInputSchema,
+	isValidRange,
 	MERGED_SUFFIX,
 	type MergePage,
 	type MergePdfsInput,

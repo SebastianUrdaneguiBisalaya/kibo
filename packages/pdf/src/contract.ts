@@ -27,6 +27,9 @@ export const SPLIT_SUFFIX = '-part';
 export const pageRangeSchema = z.object({ from: z.int().min(1), to: z.int().min(1) });
 export type PageRange = z.output<typeof pageRangeSchema>;
 
+/** True when the range is made of whole pages of a PDF with `pages` pages, and is not backwards. */
+export const isValidRange = ({ from, to }: PageRange, pages: number): boolean => Number.isInteger(from) && Number.isInteger(to) && from >= 1 && from <= to && to <= pages;
+
 export const splitPdfInputSchema = z.object({
 	/** Folder to save in; null saves the parts next to the original. */
 	outputDir: z.string().nullable(),

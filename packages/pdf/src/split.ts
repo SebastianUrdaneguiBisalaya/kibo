@@ -1,7 +1,7 @@
 import { readFile, rm, writeFile } from 'node:fs/promises';
 import { PDFDocument } from '@cantoo/pdf-lib';
 import { fail, ok, type Result } from '@kibo/core';
-import type { PageRange } from './contract';
+import { isValidRange, type PageRange } from './contract';
 
 export type SplitPart = PageRange & { output: string };
 
@@ -23,7 +23,7 @@ export const splitPdf = async ({ input, onPart, parts }: { input: string; onPart
 
 	const pages = source.getPageCount();
 	for (const { from, to } of parts) {
-		if (from > to || to > pages) {
+		if (!isValidRange({ from, to }, pages)) {
 			return fail('validation', 'pdf.invalidRange', { detail: `Pages ${from}-${to} are not valid for a PDF with ${pages} pages`, field: `${from}-${to}`, params: { from, pages, to } });
 		}
 	}
