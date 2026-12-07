@@ -6,11 +6,15 @@ export const PDF_MERGE_KIND = 'pdf.merge';
 
 export const MERGED_SUFFIX = '-merged';
 
+/** A page of a PDF, 1-based. */
+export const mergePageSchema = z.object({ page: z.int().min(1), path: z.string() });
+export type MergePage = z.output<typeof mergePageSchema>;
+
 export const mergePdfsInputSchema = z.object({
-	/** Folder to save in; null saves the result next to the first PDF. */
+	/** Folder to save in; null saves the result next to the PDF of the first page. */
 	outputDir: z.string().nullable(),
-	/** The PDFs to merge, in the order they appear in the result. */
-	paths: z.array(z.string()).min(2),
+	/** The pages of the result, in order. */
+	pages: z.array(mergePageSchema).min(1),
 });
 export type MergePdfsInput = z.output<typeof mergePdfsInputSchema>;
 

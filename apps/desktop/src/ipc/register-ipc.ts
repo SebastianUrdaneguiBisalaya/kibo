@@ -69,8 +69,8 @@ export const registerIpc = (context: HandlerContext, { allowedPaths, components,
 		return Promise.resolve(ok({ taskId: tasks.start({ input, kind: PDF_COMPRESS_KIND }) }));
 	});
 	handleRequest(context, CHANNELS.pdf.merge, input => {
-		const refused = disallowedPaths(allowedPaths, { files: input.paths, folder: input.outputDir });
-		if (refused.length > 0) return Promise.resolve(fail('validation', 'file.notAllowed', { detail: `Not picked by the user: ${refused.join(', ')}`, field: 'paths' }));
+		const refused = disallowedPaths(allowedPaths, { files: [...new Set(input.pages.map(page => page.path))], folder: input.outputDir });
+		if (refused.length > 0) return Promise.resolve(fail('validation', 'file.notAllowed', { detail: `Not picked by the user: ${refused.join(', ')}`, field: 'pages' }));
 		return Promise.resolve(ok({ taskId: tasks.start({ input, kind: PDF_MERGE_KIND }) }));
 	});
 	handleRequest(context, CHANNELS.pdf.split, input => {

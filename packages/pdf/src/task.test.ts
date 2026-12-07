@@ -21,7 +21,7 @@ describe('mergePdfsTask', () => {
 	test('saves the result next to the first PDF with the -merged suffix and never overwrites', async () => {
 		const first = await writeTestPdf(path.join(dir, 'a.pdf'), [100]);
 		const second = await writeTestPdf(path.join(dir, 'b.pdf'), [200]);
-		const run = () => mergePdfsTask({ outputDir: null, paths: [first, second] }, () => undefined);
+		const run = () => mergePdfsTask({ outputDir: null, pages: [first, second].map(file => ({ page: 1, path: file })) }, () => undefined);
 
 		const one = await run();
 		expect(one.ok && one.value).toMatchObject({ outputs: [{ path: path.join(dir, 'a-merged.pdf') }] });
@@ -38,7 +38,7 @@ describe('task output sizes', () => {
 
 	test('a merge lists every input and adds up their sizes', async () => {
 		const paths = [await writeTestPdf(path.join(dir, 'a.pdf'), [100]), await writeTestPdf(path.join(dir, 'b.pdf'), [200, 210])];
-		const result = await mergePdfsTask({ outputDir: null, paths }, () => undefined);
+		const result = await mergePdfsTask({ outputDir: null, pages: paths.map(file => ({ page: 1, path: file })) }, () => undefined);
 		const merged = path.join(dir, 'a-merged.pdf');
 		const inputBytes = (await Promise.all(paths.map(sizeOf))).reduce((total, size) => total + size, 0);
 		expect(result.ok && result.value.outputs).toEqual([{ inputBytes, inputs: paths, outputBytes: await sizeOf(merged), path: merged }]);
@@ -53,9 +53,11 @@ describe('task output sizes', () => {
 });
 
 describe('mergePdfsInputSchema', () => {
-	test('needs at least two PDFs', () => {
-		expect(mergePdfsInputSchema.safeParse({ outputDir: null, paths: ['/a.pdf'] }).success).toBe(false);
-		expect(mergePdfsInputSchema.safeParse({ outputDir: null, paths: ['/a.pdf', '/b.pdf'] }).success).toBe(true);
+	test('needs at least one page, counted from 1', () => {
+		const parse = (pages: { page: number; path: string }[]) => mergePdfsInputSchema.safeParse({ outputDir: null, pages }).success;
+		expect(parse([])).toBe(false);
+		expect(parse([{ page: 0, path: '/a.pdf' }])).toBe(false);
+		expect(parse([{ page: 1, path: '/a.pdf' }])).toBe(true);
 	});
 });
 

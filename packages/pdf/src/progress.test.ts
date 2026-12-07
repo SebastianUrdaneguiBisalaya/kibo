@@ -32,7 +32,12 @@ const writeBroken = async (): Promise<string> => {
 describe('PDF task progress', () => {
 	test('a merge reports each file and marks the corrupt one as failed', async () => {
 		const paths = [await writeTestPdf(path.join(dir, 'a.pdf'), [100]), await writeBroken()];
-		expect(await reportsOf(mergePdfsTask, { outputDir: null, paths })).toEqual(['a.pdf working', 'a.pdf done', 'broken.pdf working', 'broken.pdf failed']);
+		expect(await reportsOf(mergePdfsTask, { outputDir: null, pages: paths.map(file => ({ page: 1, path: file })) })).toEqual([
+			'a.pdf working',
+			'a.pdf done',
+			'broken.pdf working',
+			'broken.pdf failed',
+		]);
 	});
 
 	test('a split reports a step per part', async () => {

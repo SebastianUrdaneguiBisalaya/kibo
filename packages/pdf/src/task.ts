@@ -7,20 +7,20 @@ import { mergePdfs } from './merge';
 import { type SplitPart, splitPdf } from './split';
 
 /**
- * Merges the PDFs in the given order into one file, saved next to the first PDF (or in the chosen folder) with the
- * `-merged` suffix. Never overwrites an existing file.
+ * Merges the chosen pages, in order, into one file saved next to the PDF of the first page (or in the chosen folder)
+ * with the `-merged` suffix. Never overwrites an existing file.
  */
 export const mergePdfsTask: TaskHandler = async (rawInput, report) => {
 	const parsed = parseWith(mergePdfsInputSchema, rawInput);
 	if (!parsed.ok) return parsed;
-	const { outputDir, paths } = parsed.value;
-	const [first] = paths;
-	if (first === undefined) return fail('validation', 'pdf.invalidFile', { detail: 'No PDF to merge' });
+	const { outputDir, pages } = parsed.value;
+	const [first] = pages;
+	if (first === undefined) return fail('validation', 'pdf.invalidFile', { detail: 'No page to merge' });
 
-	const output = await outputPath({ input: first, outputDir: outputDir ?? undefined, suffix: MERGED_SUFFIX });
-	const result = await mergePdfs({ inputs: paths, onInput: (file, state) => report({ file, state, step: null }), output });
+	const output = await outputPath({ input: first.path, outputDir: outputDir ?? undefined, suffix: MERGED_SUFFIX });
+	const result = await mergePdfs({ onInput: (file, state) => report({ file, state, step: null }), output, pages });
 	if (!result.ok) return result;
-	return { ok: true, value: { issues: [], outputs: [await describeOutput(paths, result.value.output)] } };
+	return { ok: true, value: { issues: [], outputs: [await describeOutput([...new Set(pages.map(page => page.path))], result.value.output)] } };
 };
 
 /**
