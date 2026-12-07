@@ -53,6 +53,7 @@ packages/
   ipc/         IPC contract (channels, zod schemas), validated handler registration and the preload API factory
   files/       Output paths (suffix, never overwrites) and the allowed-paths guard
   tasks/       Task runner (queue, progress, cancel) and the worker side that runs inside a `utilityProcess`
+  settings/    The user's local settings (name, profile picture, language, theme) in a JSON file; no database
   i18n/        English and Spanish translations and locale helpers; the only place with i18n logic
   ui/          shadcn/ui components, theme and styles; the only place components live
   image/       Image compression (PNG, JPG, WebP, ...)
@@ -111,7 +112,7 @@ packages/
 - Never install Playwright, Puppeteer or any other browser or UI automation tool, not even temporarily or as a dev dependency. The maintainer does all visual testing by hand.
 - Test only the services in `packages/*`, and only the relevant functions. Never test the frontend or components; the maintainer tests the UI by hand.
 - Colocate tests as `*.test.ts` next to the code.
-- Every time you finish a function, propose which tests are the most relevant and which are not worth it, then wait for the maintainer to say which to write. Do not write tests that were not approved.
+- When the work of an issue is finished, **before creating the pull request**, propose the most relevant tests (and which are not worth it) and wait for the maintainer to say which to write. The approved tests go in the same branch and the same pull request, never in a separate one. Do not write tests that were not approved.
 - Test behavior, not implementation. No snapshot tests for logic. Every bug fix comes with a test that fails without the fix.
 
 ## Makefile

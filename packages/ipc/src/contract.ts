@@ -1,4 +1,5 @@
 import { appUpdateStatusSchema, type JsonValue } from '@kibo/core';
+import { settingsPatchSchema, settingsSchema } from '@kibo/settings';
 import { z } from 'zod';
 
 /** One request/response channel: its `domain:action` name, the payload it accepts and the value it answers with. */
@@ -28,6 +29,15 @@ export const CHANNELS = {
 		pickFiles: channel('files:pick-files', z.object({ extensions: z.array(z.string()), multiple: z.boolean() }), z.object({ paths: z.array(z.string()) })),
 		/** Opens the native folder dialog; `path` is null when the user cancels. */
 		pickFolder: channel('files:pick-folder', z.null(), z.object({ path: z.string().nullable() })),
+	},
+	settings: {
+		get: channel('settings:get', z.null(), settingsSchema),
+		/** The profile picture as a data URL; null when there is none. */
+		getAvatar: channel('settings:get-avatar', z.null(), z.object({ dataUrl: z.string().nullable() })),
+		removeAvatar: channel('settings:remove-avatar', z.null(), settingsSchema),
+		/** Copies a picture picked with the file dialog (PNG, JPG or WebP) as the profile picture. */
+		setAvatar: channel('settings:set-avatar', z.object({ path: z.string() }), settingsSchema),
+		update: channel('settings:update', settingsPatchSchema, settingsSchema),
 	},
 	tasks: {
 		/** Stops a queued or running task; false when it already ended. */

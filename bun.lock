@@ -20,6 +20,7 @@
         "@kibo/files": "workspace:*",
         "@kibo/i18n": "workspace:*",
         "@kibo/ipc": "workspace:*",
+        "@kibo/settings": "workspace:*",
         "@kibo/tasks": "workspace:*",
         "@kibo/ui": "workspace:*",
         "@types/node": "catalog:",
@@ -82,7 +83,20 @@
       "version": "0.1.0",
       "dependencies": {
         "@kibo/core": "workspace:*",
+        "@kibo/settings": "workspace:*",
         "@kibo/tasks": "workspace:*",
+        "zod": "catalog:",
+      },
+      "devDependencies": {
+        "typescript": "catalog:",
+      },
+    },
+    "packages/settings": {
+      "name": "@kibo/settings",
+      "version": "0.1.0",
+      "dependencies": {
+        "@kibo/core": "workspace:*",
+        "@kibo/i18n": "workspace:*",
         "zod": "catalog:",
       },
       "devDependencies": {
@@ -342,6 +356,8 @@
     "@kibo/i18n": ["@kibo/i18n@workspace:packages/i18n"],
 
     "@kibo/ipc": ["@kibo/ipc@workspace:packages/ipc"],
+
+    "@kibo/settings": ["@kibo/settings@workspace:packages/settings"],
 
     "@kibo/tasks": ["@kibo/tasks@workspace:packages/tasks"],
 

@@ -31,6 +31,7 @@
     "@kibo/files": "workspace:*",
     "@kibo/i18n": "workspace:*",
     "@kibo/ipc": "workspace:*",
+    "@kibo/settings": "workspace:*",
     "@kibo/tasks": "workspace:*",
     "@kibo/ui": "workspace:*",
     "@types/node": "catalog:",

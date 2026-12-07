@@ -1,4 +1,5 @@
 import { type AppUpdateStatus, appUpdateStatusSchema, fail, type JsonValue, parseResult, type Result } from '@kibo/core';
+import type { Settings, SettingsPatch } from '@kibo/settings';
 import { type TaskEvent, taskEventSchema } from '@kibo/tasks';
 import { z } from 'zod';
 import { type AppInfo, CHANNELS, type ChannelSpec, PUSH_CHANNELS } from './contract';
@@ -12,6 +13,14 @@ export type DesktopApi = {
 		/** Native file dialog; `paths` is empty when the user cancels. */
 		pickFiles: (options: { extensions: string[]; multiple: boolean }) => Promise<Result<{ paths: string[] }>>;
 		pickFolder: () => Promise<Result<{ path: string | null }>>;
+	};
+	settings: {
+		get: () => Promise<Result<Settings>>;
+		getAvatar: () => Promise<Result<{ dataUrl: string | null }>>;
+		removeAvatar: () => Promise<Result<Settings>>;
+		/** `path` must come from `files.pickFiles`. */
+		setAvatar: (path: string) => Promise<Result<Settings>>;
+		update: (patch: SettingsPatch) => Promise<Result<Settings>>;
 	};
 	tasks: {
 		cancel: (taskId: string) => Promise<Result<boolean>>;
@@ -48,6 +57,13 @@ export const createDesktopApi = (transport: Transport): DesktopApi => {
 		files: {
 			pickFiles: options => call(CHANNELS.files.pickFiles, options),
 			pickFolder: () => call(CHANNELS.files.pickFolder, null),
+		},
+		settings: {
+			get: () => call(CHANNELS.settings.get, null),
+			getAvatar: () => call(CHANNELS.settings.getAvatar, null),
+			removeAvatar: () => call(CHANNELS.settings.removeAvatar, null),
+			setAvatar: path => call(CHANNELS.settings.setAvatar, { path }),
+			update: patch => call(CHANNELS.settings.update, patch),
 		},
 		tasks: {
 			cancel: taskId => call(CHANNELS.tasks.cancel, { taskId }),
