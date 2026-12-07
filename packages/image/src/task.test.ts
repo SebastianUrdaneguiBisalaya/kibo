@@ -44,6 +44,17 @@ describe('compressImagesTask', () => {
 		expect(result.value.outputs.map(output => path.basename(output)).sort()).toEqual(['a-compressed.png', 'b-compressed.jpg', 'c-compressed.webp', 'd-compressed.avif', 'e-compressed.gif']);
 	});
 
+	test('optimizes SVG files together with images in the same task', async () => {
+		const svg = path.join(dir, 'logo.svg');
+		await writeFile(svg, '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10">\n  <!-- a comment -->\n  <rect x="0.000" y="0.000" width="10.000" height="10.000"/>\n</svg>\n');
+		const photo = await writeTestImage(path.join(dir, 'photo.jpg'));
+		const result = await run([svg, photo]);
+		expect(result.ok).toBe(true);
+		if (!result.ok) return;
+		expect(result.value.issues).toEqual([]);
+		expect(result.value.outputs.map(output => path.basename(output)).sort()).toEqual(['logo-compressed.svg', 'photo-compressed.jpg']);
+	});
+
 	test('reports progress for every file', async () => {
 		const first = await writeTestImage(path.join(dir, 'a.jpg'));
 		const second = await writeTestImage(path.join(dir, 'b.webp'));
