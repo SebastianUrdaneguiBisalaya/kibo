@@ -40,7 +40,10 @@ const transform = async ({ input, output, password }: PasswordOptions, mode: 'pr
 		const qpdf = await open(bytes);
 		// Passwords go as `--name=value`, so one starting with a dash is not read as an option.
 		const args = mode === 'protect' ? ['--encrypt', `--user-password=${password}`, `--owner-password=${password}`, '--bits=256', '--'] : [`--password=${password}`, '--decrypt'];
+		const previousExitCode = process.exitCode;
 		const code = qpdf.callMain([...args, IN, OUT]);
+		// qpdf leaves its exit code on this process, which would make the worker end as failed.
+		process.exitCode = previousExitCode ?? 0;
 		if (!SUCCESS.includes(code)) return fail('validation', mode === 'unlock' ? 'pdf.wrongPassword' : 'pdf.invalidFile', { detail: `qpdf exited with ${code}`, field: input });
 		await writeFile(output, qpdf.FS.readFile(OUT));
 		return ok({ output });
