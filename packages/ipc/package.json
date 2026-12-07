@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@kibo/components": "workspace:*",
     "@kibo/core": "workspace:*",
     "@kibo/image": "workspace:*",
     "@kibo/pdf": "workspace:*",

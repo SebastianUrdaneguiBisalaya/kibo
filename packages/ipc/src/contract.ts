@@ -1,3 +1,4 @@
+import { componentIdSchema, componentStatusSchema } from '@kibo/components/contract';
 import { appUpdateStatusSchema, type JsonValue } from '@kibo/core';
 import { compressImagesInputSchema } from '@kibo/image/contract';
 import { compressPdfsInputSchema, mergePdfsInputSchema, splitPdfInputSchema } from '@kibo/pdf/contract';
@@ -26,6 +27,14 @@ export type AppInfo = z.output<typeof appInfoSchema>;
  */
 export const CHANNELS = {
 	app: { info: channel('app:info', z.null(), appInfoSchema) },
+	components: {
+		/** Stops an install in progress; false when there is none. */
+		cancel: channel('components:cancel', z.object({ id: componentIdSchema }), z.boolean()),
+		/** Downloads and unpacks the component, only when the user asks; answers when it ends and progress arrives as events. */
+		install: channel('components:install', z.object({ id: componentIdSchema }), componentStatusSchema),
+		remove: channel('components:remove', z.object({ id: componentIdSchema }), componentStatusSchema),
+		status: channel('components:status', z.object({ id: componentIdSchema }), componentStatusSchema),
+	},
 	files: {
 		/** Opens the native file dialog. Only the files it returns can be used by tasks. */
 		pickFiles: channel('files:pick-files', z.object({ extensions: z.array(z.string()), multiple: z.boolean() }), z.object({ paths: z.array(z.string()) })),
@@ -66,6 +75,7 @@ export const CHANNELS = {
 
 /** Channels the main process pushes to the renderer. */
 export const PUSH_CHANNELS = {
+	components: { progress: 'components:progress' },
 	tasks: { event: 'tasks:event' },
 	updates: { status: 'updates:status-changed' },
 } as const;

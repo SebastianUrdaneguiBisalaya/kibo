@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { availableParallelism } from 'node:os';
 import path from 'node:path';
+import { type ComponentStore, createComponentStore } from '@kibo/components';
 import { createAllowedPaths } from '@kibo/files';
 import { resolveLocale, translate } from '@kibo/i18n';
 import { PUSH_CHANNELS } from '@kibo/ipc';
@@ -25,6 +26,7 @@ protocol.registerSchemesAsPrivileged([appScheme]);
 
 let mainWindow: BrowserWindow | null = null;
 let updates: UpdateService | null = null;
+let components: ComponentStore | undefined;
 
 const appPath = (...segments: string[]): string => path.join(app.getAppPath(), ...segments);
 
@@ -144,6 +146,18 @@ const createTasks = (settings: SettingsStore) =>
 		spawn: spawnElectronWorker(appPath('dist', 'task-worker.js')),
 	});
 
+// Optional components live in the data folder, so deleting it removes them too. `net.fetch` honours the system proxy.
+const createComponents = (): ComponentStore =>
+	createComponentStore({
+		arch: process.arch,
+		fetch: (url, init) => net.fetch(url, init),
+		onProgress: progress => {
+			for (const window of BrowserWindow.getAllWindows()) window.webContents.send(PUSH_CHANNELS.components.progress, progress);
+		},
+		platform: process.platform,
+		root: path.join(app.getPath('userData'), 'components'),
+	});
+
 const platform = (): 'darwin' | 'linux' | 'win32' => (process.platform === 'darwin' || process.platform === 'win32' ? process.platform : 'linux');
 
 // The same data folder in development and in the packaged app.
@@ -170,16 +184,21 @@ if (!app.requestSingleInstanceLock()) {
 
 		const settings = createSettingsStore({ defaultLanguage: resolveLocale(app.getLocale()), dir: app.getPath('userData') });
 		updates = createUpdates();
+		components = createComponents();
+		components.cleanUp().catch((error: Error) => console.error('Failed to clean up components', error));
 		registerIpc(
 			{ ipc: { handle: (channel, listener) => ipcMain.handle(channel, (event, payload) => listener(event, payload)) }, isTrusted: isTrustedUrl },
-			{ allowedPaths: createAllowedPaths(), info: { name: app.getName(), platform: platform(), version: app.getVersion() }, settings, tasks: createTasks(settings), updates }
+			{ allowedPaths: createAllowedPaths(), components, info: { name: app.getName(), platform: platform(), version: app.getVersion() }, settings, tasks: createTasks(settings), updates }
 		);
 
 		createMainWindow();
 		updates.start();
 	});
 
-	app.on('before-quit', () => updates?.stop());
+	app.on('before-quit', () => {
+		updates?.stop();
+		components?.dispose();
+	});
 	app.on('window-all-closed', () => {
 		if (process.platform !== 'darwin') app.quit();
 	});

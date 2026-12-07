@@ -1,3 +1,4 @@
+import type { ComponentStore } from '@kibo/components';
 import { fail, ok } from '@kibo/core';
 import { type AllowedPaths, disallowedPaths } from '@kibo/files';
 import { IMAGE_COMPRESS_KIND } from '@kibo/image/contract';
@@ -10,11 +11,15 @@ import type { UpdateService } from '../updates/update-service';
 
 export type AppInfoSource = { name: string; platform: 'darwin' | 'linux' | 'win32'; version: string };
 
-type Services = { allowedPaths: AllowedPaths; info: AppInfoSource; settings: SettingsStore; tasks: TaskRunner; updates: UpdateService };
+type Services = { allowedPaths: AllowedPaths; components: ComponentStore; info: AppInfoSource; settings: SettingsStore; tasks: TaskRunner; updates: UpdateService };
 
 /** Connects every IPC channel to its service. Handlers only call into packages and services; no logic lives here. */
-export const registerIpc = (context: HandlerContext, { allowedPaths, info, settings, tasks, updates }: Services): void => {
+export const registerIpc = (context: HandlerContext, { allowedPaths, components, info, settings, tasks, updates }: Services): void => {
 	handleRequest(context, CHANNELS.app.info, () => Promise.resolve(ok(info)));
+	handleRequest(context, CHANNELS.components.status, async ({ id }) => ok(await components.status(id)));
+	handleRequest(context, CHANNELS.components.install, ({ id }) => components.install(id));
+	handleRequest(context, CHANNELS.components.cancel, ({ id }) => Promise.resolve(ok(components.cancel(id))));
+	handleRequest(context, CHANNELS.components.remove, ({ id }) => components.remove(id));
 	handleRequest(context, CHANNELS.files.pickFiles, async options => ok({ paths: await pickFiles(allowedPaths, options) }));
 	handleRequest(context, CHANNELS.files.pickFolder, async () => ok({ path: await pickFolder(allowedPaths) }));
 	handleRequest(context, CHANNELS.image.compress, input => {
