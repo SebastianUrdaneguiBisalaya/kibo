@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { PDFDocument } from '@cantoo/pdf-lib';
 import { mergePdfs } from './merge';
-import { writeTestPdf } from './test-pdfs';
+import { writeEncryptedTestPdf, writeTestPdf } from './test-pdfs';
 
 let dir = '';
 
@@ -39,5 +39,15 @@ describe('mergePdfs', () => {
 		if (result.ok) return;
 		expect(result.error.issues.map(issue => [issue.key, issue.field])).toEqual([['pdf.invalidFile', broken]]);
 		expect((await readdir(dir)).sort()).toEqual(['broken.pdf', 'good.pdf']);
+	});
+
+	test('fails on a password protected PDF, names it and saves nothing', async () => {
+		const good = await writeTestPdf(path.join(dir, 'good.pdf'), [100]);
+		const locked = await writeEncryptedTestPdf(path.join(dir, 'locked.pdf'));
+		const result = await mergePdfs({ inputs: [good, locked], output: path.join(dir, 'out.pdf') });
+		expect(result.ok).toBe(false);
+		if (result.ok) return;
+		expect(result.error.issues.map(issue => [issue.key, issue.field])).toEqual([['pdf.invalidFile', locked]]);
+		expect((await readdir(dir)).sort()).toEqual(['good.pdf', 'locked.pdf']);
 	});
 });

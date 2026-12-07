@@ -8,3 +8,12 @@ export const writeTestPdf = async (file: string, widths: number[]): Promise<stri
 	await writeFile(file, await document.save());
 	return file;
 };
+
+/** A one page PDF protected with a password. */
+export const writeEncryptedTestPdf = async (file: string): Promise<string> => {
+	const document = await PDFDocument.create();
+	document.addPage();
+	await document.encrypt({ ownerPassword: 'owner', userPassword: 'secret' });
+	await writeFile(file, await document.save());
+	return file;
+};
