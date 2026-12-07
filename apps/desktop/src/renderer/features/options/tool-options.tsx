@@ -1,7 +1,7 @@
 import type { MessageKey } from '@kibo/i18n';
 import { Button } from '@kibo/ui/components/button';
 import { FieldError } from '@kibo/ui/components/field';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useStartTask } from '../../shared/hooks/use-start-task';
 import { useTranslate } from '../../shared/hooks/use-translate';
 import { useTranslateIssue } from '../../shared/hooks/use-translate-issue';
@@ -44,13 +44,17 @@ export const ToolOptions = ({ tool }: { tool: OptionsTool }) => {
 		if (converts) void loadOffice();
 	}, [converts, loadOffice]);
 
+	// A tool chosen further down brings its options into view.
+	const section = useRef<HTMLElement>(null);
+	useEffect(() => section.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), []);
+
 	const run = () => {
 		const paths = files.map(file => file.path);
 		return start({ compresses, label: LABELS[tool], paths }, () => START_TASK[tool]({ outputDir, paths, quality }));
 	};
 
 	return (
-		<section className='flex flex-col gap-4'>
+		<section className='flex scroll-my-6 flex-col gap-4' ref={section}>
 			{converts && office !== undefined && office !== 'installed' && <LibreOfficeCard />}
 			<div className='flex items-center justify-end gap-6'>
 				{compresses && <QualityField onChange={setQuality} value={quality} />}

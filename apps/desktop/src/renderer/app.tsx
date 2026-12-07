@@ -5,6 +5,7 @@ import { ResultsScreen } from './features/tasks/results-screen';
 import { useTasks } from './features/tasks/tasks-store';
 import { useLocale } from './shared/hooks/use-locale';
 import { useSystemTheme } from './shared/hooks/use-system-theme';
+import { useTranslate } from './shared/hooks/use-translate';
 import { useTranslateIssue } from './shared/hooks/use-translate-issue';
 import { AppShell } from './shared/layout/app-shell';
 import { useSettings } from './shared/stores/settings-store';
@@ -17,6 +18,13 @@ export const App = () => {
 	const loadIssue = useSettings(state => state.loadIssue);
 	const translateIssue = useTranslateIssue();
 	useSystemTheme();
+	const t = useTranslate();
+	const title = t('shell.windowTitle');
+
+	// The window takes the title of the page.
+	useEffect(() => {
+		document.title = title;
+	}, [title]);
 	const listen = useTasks(state => state.listen);
 	const dismiss = useTasks(state => state.dismiss);
 	const viewing = useTasks(state => state.viewing);
