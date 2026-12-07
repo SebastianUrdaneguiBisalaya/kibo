@@ -2,7 +2,8 @@ import { fail, type Issue, parseWith } from '@kibo/core';
 import { describeOutput, outputPath } from '@kibo/files';
 import type { OutputFile, TaskHandler } from '@kibo/tasks';
 import { compressPdf } from './compress';
-import { COMPRESSED_SUFFIX, compressPdfsInputSchema, MERGED_SUFFIX, mergePdfsInputSchema, SPLIT_SUFFIX, splitPdfInputSchema } from './contract';
+import { COMPRESSED_SUFFIX, compressPdfsInputSchema, MERGED_SUFFIX, mergePdfsInputSchema, pdfFromImagesInputSchema, SPLIT_SUFFIX, splitPdfInputSchema } from './contract';
+import { pdfFromImages } from './from-images';
 import { mergePdfs } from './merge';
 import { type SplitPart, splitPdf } from './split';
 
@@ -21,6 +22,23 @@ export const mergePdfsTask: TaskHandler = async (rawInput, report) => {
 	const result = await mergePdfs({ onInput: (file, state) => report({ file, state, step: null }), output, pages });
 	if (!result.ok) return result;
 	return { ok: true, value: { issues: [], outputs: [await describeOutput([...new Set(pages.map(page => page.path))], result.value.output)] } };
+};
+
+/**
+ * Makes one PDF out of the images, in order, named after the first one and saved next to it (or in the chosen folder).
+ * Never overwrites an existing file.
+ */
+export const pdfFromImagesTask: TaskHandler = async (rawInput, report) => {
+	const parsed = parseWith(pdfFromImagesInputSchema, rawInput);
+	if (!parsed.ok) return parsed;
+	const { outputDir, paths } = parsed.value;
+	const [first] = paths;
+	if (first === undefined) return fail('validation', 'image.invalidFile', { detail: 'No image' });
+
+	const output = await outputPath({ extension: '.pdf', input: first, outputDir: outputDir ?? undefined, suffix: '' });
+	const result = await pdfFromImages({ onInput: (file, state) => report({ file, state, step: null }), output, paths });
+	if (!result.ok) return result;
+	return { ok: true, value: { issues: [], outputs: [await describeOutput(paths, result.value.output)] } };
 };
 
 /**

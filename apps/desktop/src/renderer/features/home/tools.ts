@@ -2,10 +2,15 @@ import { acceptsFiles, type FileRule } from '@kibo/core';
 import type { MessageKey } from '@kibo/i18n';
 import { IMAGE_EXTENSIONS } from '@kibo/image/contract';
 import { OFFICE_EXTENSIONS } from '@kibo/office/contract';
+import { PDF_IMAGE_EXTENSIONS } from '@kibo/pdf/contract';
+
+/** The groups the tools are shown in, in order. */
+export const TOOL_GROUPS = ['documents', 'images', 'pdf'] as const;
 
 export type Tool = FileRule & {
+	group: (typeof TOOL_GROUPS)[number];
 	description: MessageKey;
-	id: 'word' | 'powerpoint' | 'compressImages' | 'compressPdf' | 'merge' | 'split';
+	id: 'word' | 'powerpoint' | 'compressImages' | 'imagesToPdf' | 'compressPdf' | 'merge' | 'split';
 	name: MessageKey;
 	/** The short "from → to" shown on its tile. */
 	route: string;
@@ -14,12 +19,20 @@ export type Tool = FileRule & {
 const PDF = ['.pdf'];
 
 export const TOOLS: readonly Tool[] = [
-	{ description: 'tools.wordHint', extensions: OFFICE_EXTENSIONS.filter(extension => extension.startsWith('.doc')), id: 'word', name: 'tools.word', route: 'DOC → PDF' },
-	{ description: 'tools.powerpointHint', extensions: OFFICE_EXTENSIONS.filter(extension => extension.startsWith('.ppt')), id: 'powerpoint', name: 'tools.powerpoint', route: 'PPT → PDF' },
-	{ description: 'tools.compressImagesHint', extensions: IMAGE_EXTENSIONS, id: 'compressImages', name: 'tools.compressImages', route: 'IMG → −KB' },
-	{ description: 'tools.compressPdfHint', extensions: PDF, id: 'compressPdf', name: 'tools.compressPdf', route: 'PDF → −KB' },
-	{ description: 'tools.mergeHint', extensions: PDF, id: 'merge', minimum: 2, name: 'tools.merge', route: 'PDF+ → PDF' },
-	{ description: 'tools.splitHint', extensions: PDF, id: 'split', maximum: 1, name: 'tools.split', route: 'PDF → 1·2·3' },
+	{ description: 'tools.wordHint', extensions: OFFICE_EXTENSIONS.filter(extension => extension.startsWith('.doc')), group: 'documents', id: 'word', name: 'tools.word', route: 'DOC → PDF' },
+	{
+		description: 'tools.powerpointHint',
+		extensions: OFFICE_EXTENSIONS.filter(extension => extension.startsWith('.ppt')),
+		group: 'documents',
+		id: 'powerpoint',
+		name: 'tools.powerpoint',
+		route: 'PPT → PDF',
+	},
+	{ description: 'tools.compressImagesHint', extensions: IMAGE_EXTENSIONS, group: 'images', id: 'compressImages', name: 'tools.compressImages', route: 'IMG → −KB' },
+	{ description: 'tools.imagesToPdfHint', extensions: PDF_IMAGE_EXTENSIONS, group: 'images', id: 'imagesToPdf', name: 'tools.imagesToPdf', route: 'IMG → PDF' },
+	{ description: 'tools.compressPdfHint', extensions: PDF, group: 'pdf', id: 'compressPdf', name: 'tools.compressPdf', route: 'PDF → −KB' },
+	{ description: 'tools.mergeHint', extensions: PDF, group: 'pdf', id: 'merge', minimum: 2, name: 'tools.merge', route: 'PDF+ → PDF' },
+	{ description: 'tools.splitHint', extensions: PDF, group: 'pdf', id: 'split', maximum: 1, name: 'tools.split', route: 'PDF → 1·2·3' },
 ];
 
 /** Every extension some tool works with, as the file dialog wants them (without the dot). */

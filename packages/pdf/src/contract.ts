@@ -51,3 +51,17 @@ export const compressPdfsInputSchema = z.object({
 	quality: z.int().min(1).max(100),
 });
 export type CompressPdfsInput = z.output<typeof compressPdfsInputSchema>;
+
+/** The kind the main process passes to the task runner for making a PDF out of images. */
+export const PDF_FROM_IMAGES_KIND = 'pdf.fromImages';
+
+/** The images a PDF can be made of. */
+export const PDF_IMAGE_EXTENSIONS: readonly string[] = ['.png', '.jpg', '.jpeg', '.webp', '.avif', '.gif'];
+
+export const pdfFromImagesInputSchema = z.object({
+	/** Folder to save in; null saves the result next to the first image. */
+	outputDir: z.string().nullable(),
+	/** The images, in the order of the pages. */
+	paths: z.array(z.string()).min(1),
+});
+export type PdfFromImagesInput = z.output<typeof pdfFromImagesInputSchema>;

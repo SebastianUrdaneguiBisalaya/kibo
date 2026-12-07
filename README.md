@@ -20,6 +20,7 @@ An open-source, local-first desktop alternative to iLovePDF for macOS and Window
 | Tool                  | Input                          | Result                                           |
 | --------------------- | ------------------------------ | ------------------------------------------------ |
 | **Compress images**   | PNG, JPG, WebP, AVIF, GIF, SVG | Smaller files in the same format                 |
+| **Images to PDF**     | PNG, JPG, WebP, AVIF, GIF      | One PDF with a page per image, in your order     |
 | **Compress PDF**      | PDF                            | Recompresses the images inside                   |
 | **Merge PDF**         | PDF                            | One file, with the pages in the order you choose |
 | **Split PDF**         | PDF                            | One file per page range                          |

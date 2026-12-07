@@ -4,7 +4,7 @@ import { type AllowedPaths, allowDroppedFiles, disallowedPaths } from '@kibo/fil
 import { IMAGE_COMPRESS_KIND } from '@kibo/image/contract';
 import { CHANNELS, type HandlerContext, handleRequest } from '@kibo/ipc';
 import { OFFICE_CONVERT_KIND } from '@kibo/office/contract';
-import { PDF_COMPRESS_KIND, PDF_MERGE_KIND, PDF_SPLIT_KIND } from '@kibo/pdf/contract';
+import { PDF_COMPRESS_KIND, PDF_FROM_IMAGES_KIND, PDF_MERGE_KIND, PDF_SPLIT_KIND } from '@kibo/pdf/contract';
 import type { SettingsStore } from '@kibo/settings';
 import type { TaskRunner } from '@kibo/tasks';
 import { pickFiles, pickFolder } from '../dialogs';
@@ -67,6 +67,11 @@ export const registerIpc = (context: HandlerContext, { allowedPaths, components,
 		const refused = disallowedPaths(allowedPaths, { files: input.paths, folder: input.outputDir });
 		if (refused.length > 0) return Promise.resolve(fail('validation', 'file.notAllowed', { detail: `Not picked by the user: ${refused.join(', ')}`, field: 'paths' }));
 		return Promise.resolve(ok({ taskId: tasks.start({ input, kind: PDF_COMPRESS_KIND }) }));
+	});
+	handleRequest(context, CHANNELS.pdf.fromImages, input => {
+		const refused = disallowedPaths(allowedPaths, { files: input.paths, folder: input.outputDir });
+		if (refused.length > 0) return Promise.resolve(fail('validation', 'file.notAllowed', { detail: `Not picked by the user: ${refused.join(', ')}`, field: 'paths' }));
+		return Promise.resolve(ok({ taskId: tasks.start({ input, kind: PDF_FROM_IMAGES_KIND }) }));
 	});
 	handleRequest(context, CHANNELS.pdf.merge, input => {
 		const refused = disallowedPaths(allowedPaths, { files: [...new Set(input.pages.map(page => page.path))], folder: input.outputDir });
