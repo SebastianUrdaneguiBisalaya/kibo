@@ -1,6 +1,19 @@
 import { DEFAULT_LOCALE, type Locale } from './index';
 
 const en = {
+	'home.started': 'Started. You will get a notification when your files are ready.',
+	'libreoffice.about': 'For Word and PowerPoint. {size} download.',
+	'libreoffice.aboutInstalled': 'For Word and PowerPoint. {size} download, takes {installed}.',
+	'libreoffice.download': 'Download',
+	'libreoffice.installing': 'Installing…',
+	'libreoffice.starting': 'Starting the download…',
+	'options.better': 'Better quality',
+	'options.compress': 'Compress',
+	'options.convert': 'Convert to PDF',
+	'options.lighter': 'Smaller file',
+	'options.nextToOriginal': 'Save next to the original',
+	'options.quality': 'Quality',
+	'shared.cancel': 'Cancel',
 	'file.unsupported': 'Some files were left out: no tool works with them.',
 	'home.drop': 'Drop files here or click to choose them',
 	'home.dropActive': 'Drop them',
@@ -67,6 +80,19 @@ const en = {
 export type MessageKey = keyof typeof en;
 
 const es: Record<MessageKey, string> = {
+	'home.started': 'En marcha. Recibirás una notificación cuando tus archivos estén listos.',
+	'libreoffice.about': 'Para Word y PowerPoint. Descarga de {size}.',
+	'libreoffice.aboutInstalled': 'Para Word y PowerPoint. Descarga {size}, ocupa {installed}.',
+	'libreoffice.download': 'Descargar',
+	'libreoffice.installing': 'Instalando…',
+	'libreoffice.starting': 'Iniciando la descarga…',
+	'options.better': 'Mejor calidad',
+	'options.compress': 'Comprimir',
+	'options.convert': 'Convertir a PDF',
+	'options.lighter': 'Más liviano',
+	'options.nextToOriginal': 'Guardar junto al original',
+	'options.quality': 'Calidad',
+	'shared.cancel': 'Cancelar',
 	'file.unsupported': 'Se dejaron fuera algunos archivos: ninguna herramienta los admite.',
 	'home.drop': 'Suelta archivos aquí o haz clic para elegirlos',
 	'home.dropActive': 'Suéltalos',
