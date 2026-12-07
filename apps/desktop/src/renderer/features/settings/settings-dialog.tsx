@@ -19,7 +19,7 @@ const Section = ({ children, title }: { children: ReactNode; title: string }) =>
 	</section>
 );
 
-/** Profile, appearance, components and updates, opened from the button fixed at the bottom right. */
+/** Profile, appearance, components and updates, opened from the button in the header. */
 export const SettingsDialog = () => {
 	const settings = useSettings(state => state.settings);
 	const save = useSettings(state => state.save);
@@ -28,7 +28,7 @@ export const SettingsDialog = () => {
 
 	return (
 		<Dialog>
-			<DialogTrigger render={<Button aria-label={t('shell.openSettings')} className='fixed right-6 bottom-6' size='icon' variant='outline' />}>
+			<DialogTrigger render={<Button aria-label={t('shell.openSettings')} size='icon' variant='outline' />}>
 				<SettingsIcon />
 			</DialogTrigger>
 			<DialogContent className='max-h-[85vh] overflow-y-auto sm:max-w-2xl' showCloseButton={false}>
