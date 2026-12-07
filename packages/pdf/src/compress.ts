@@ -1,5 +1,5 @@
 import { readFile, rm, stat, writeFile } from 'node:fs/promises';
-import { PDFDict, PDFDocument, PDFName, PDFNumber, PDFRawStream } from '@cantoo/pdf-lib';
+import { decodePDFRawStream, PDFArray, PDFDict, PDFDocument, PDFName, PDFNumber, PDFRawStream, PDFStream } from '@cantoo/pdf-lib';
 import { fail, ok, type Result } from '@kibo/core';
 import sharp from 'sharp';
 
@@ -10,23 +10,55 @@ const name = (value: string) => PDFName.of(value);
 /** The longest side, in pixels, an image keeps at `quality`: 600 px at 1 up to 2500 px at 100. */
 const maxEdge = (quality: number): number => 500 + quality * 20;
 
-/** A plain JPEG image (grey or RGB) can be recompressed alone; masks, CMYK, ICC and decode arrays are left as they are. */
-const jpegColourspace = (dict: PDFDict): 'b-w' | 'srgb' | null => {
-	if (dict.get(name('Subtype')) !== name('Image') || dict.get(name('Filter')) !== name('DCTDecode')) return null;
-	if (dict.has(name('ImageMask')) || dict.has(name('Decode'))) return null;
-	const colourspace = dict.get(name('ColorSpace'));
-	if (colourspace === name('DeviceGray')) return 'b-w';
-	if (colourspace === name('DeviceRGB')) return 'srgb';
+type Channels = 1 | 3 | 4;
+type Encoding = 'dct' | 'flate';
+
+/** How many colour channels the image has: DeviceGray/RGB/CMYK, or an ICC profile with its own `N`; null for any other colour space. */
+const channelsOf = (dict: PDFDict): Channels | null => {
+	const colourspace = dict.lookup(name('ColorSpace'));
+	if (colourspace === name('DeviceGray')) return 1;
+	if (colourspace === name('DeviceRGB')) return 3;
+	if (colourspace === name('DeviceCMYK')) return 4;
+	if (!(colourspace instanceof PDFArray) || colourspace.lookup(0) !== name('ICCBased')) return null;
+	const profile = colourspace.lookup(1);
+	const count = profile instanceof PDFStream ? profile.dict.lookup(name('N')) : undefined;
+	const channels = count instanceof PDFNumber ? count.asNumber() : 0;
+	return channels === 1 || channels === 3 || channels === 4 ? channels : null;
+};
+
+/**
+ * What can be recompressed alone: an 8 bit JPEG (DCT) or Flate image in a grey, RGB or CMYK space (a Flate CMYK image is
+ * left as it is). Stencil masks, colour key masks (`Mask` array) and `Decode` arrays would change if the pixels were
+ * recompressed, so those images are left as they are. A soft mask (`SMask`) is its own image, so the picture it covers
+ * can be recompressed.
+ */
+const imageKind = (dict: PDFDict): { channels: Channels; encoding: Encoding } | null => {
+	if (dict.get(name('Subtype')) !== name('Image') || dict.has(name('ImageMask')) || dict.has(name('Decode')) || dict.lookup(name('Mask')) instanceof PDFArray) return null;
+	const bits = dict.lookup(name('BitsPerComponent'));
+	if (!(bits instanceof PDFNumber) || bits.asNumber() !== 8) return null;
+	const channels = channelsOf(dict);
+	const filter = dict.get(name('Filter'));
+	if (channels === null) return null;
+	if (filter === name('DCTDecode')) return { channels, encoding: 'dct' };
+	if (filter === name('FlateDecode') && channels !== 4) return { channels, encoding: 'flate' };
 	return null;
 };
 
-/** The recompressed JPEG with its size, or null when the image could not be read. */
-const recompress = async (bytes: Uint8Array, colourspace: 'b-w' | 'srgb', quality: number) => {
+const colourspaceOf = (channels: Channels) => (channels === 1 ? 'b-w' : channels === 3 ? 'srgb' : 'cmyk');
+
+/** The image as a smaller JPEG with its size, or null when it could not be read. */
+const recompress = async (image: PDFRawStream, { channels, encoding }: { channels: Channels; encoding: Encoding }, quality: number) => {
 	try {
+		const width = image.dict.lookup(name('Width'));
+		const height = image.dict.lookup(name('Height'));
+		if (!(width instanceof PDFNumber) || !(height instanceof PDFNumber)) return null;
+		const pixels = encoding === 'dct' ? image.getContents() : decodePDFRawStream(image).decode();
+		if (encoding === 'flate' && pixels.length !== width.asNumber() * height.asNumber() * channels) return null;
 		const edge = maxEdge(quality);
-		const { data, info } = await sharp(bytes, { failOn: 'error' })
+		const source = encoding === 'dct' ? sharp(pixels, { failOn: 'error' }) : sharp(pixels, { failOn: 'error', raw: { channels, height: height.asNumber(), width: width.asNumber() } });
+		const { data, info } = await source
 			.resize({ fit: 'inside', height: edge, width: edge, withoutEnlargement: true })
-			.toColourspace(colourspace)
+			.toColourspace(colourspaceOf(channels))
 			.jpeg({ mozjpeg: true, quality })
 			.toBuffer({ resolveWithObject: true });
 		return { data, height: info.height, width: info.width };
@@ -36,10 +68,11 @@ const recompress = async (bytes: Uint8Array, colourspace: 'b-w' | 'srgb', qualit
 };
 
 /**
- * Compresses the PDF at `input` into `output` without any external program: every embedded grey or RGB JPEG image is
- * downscaled (longest side up to 500 + 20 × `quality` px) and recompressed with sharp at `quality` (1 smallest, 100
- * best), and the file is saved with object streams. An image that cannot be read, or that does not get smaller, is left
- * as it is. The gain comes from PDFs with many images (scans, photos): a PDF of text barely shrinks. When the result is
+ * Compresses the PDF at `input` into `output` without any external program: every embedded JPEG image (grey, RGB, CMYK
+ * or with an ICC profile) and every Flate image (grey, RGB or ICC; turned into a JPEG) is downscaled (longest side up to
+ * 500 + 20 × `quality` px) and recompressed with sharp at `quality` (1 smallest, 100 best), and the file is saved with
+ * object streams. An image that cannot be read, that does not get smaller, or that has a stencil mask, a colour key mask
+ * or a `Decode` array, is left as it is. The gain comes from PDFs with many images (scans, photos): a PDF of text barely shrinks. When the result is
  * not smaller than the original it is not saved and the answer is the `pdf.notSmaller` issue. The library has no
  * streaming mode, so the whole PDF is held in memory. A corrupt or password protected PDF fails with `pdf.invalidFile`.
  */
@@ -54,11 +87,13 @@ export const compressPdf = async ({ input, output, quality }: { input: string; o
 	try {
 		for (const [ref, object] of document.context.enumerateIndirectObjects()) {
 			if (!(object instanceof PDFRawStream)) continue;
-			const colourspace = jpegColourspace(object.dict);
-			if (colourspace === null) continue;
-			const smaller = await recompress(object.getContents(), colourspace, quality);
+			const kind = imageKind(object.dict);
+			if (kind === null) continue;
+			const smaller = await recompress(object, kind, quality);
 			if (smaller === null || smaller.data.length >= object.getContents().length) continue;
 			const dict = object.dict.clone(document.context);
+			dict.set(name('Filter'), name('DCTDecode'));
+			dict.delete(name('DecodeParms'));
 			dict.set(name('Width'), PDFNumber.of(smaller.width));
 			dict.set(name('Height'), PDFNumber.of(smaller.height));
 			dict.set(name('Length'), PDFNumber.of(smaller.data.length));
