@@ -3,7 +3,7 @@ import { type AppUpdateStatus, appUpdateStatusSchema, fail, type JsonValue, pars
 import type { FileInfo, Thumbnail, ThumbnailsInput } from '@kibo/files/contract';
 import type { CompressImagesInput } from '@kibo/image/contract';
 import type { ConvertToPdfInput } from '@kibo/office/contract';
-import type { CompressPdfsInput, MergePdfsInput, PdfFromImagesInput, SplitPdfInput } from '@kibo/pdf/contract';
+import type { CompressPdfsInput, MergePdfsInput, PdfFromImagesInput, PdfToImagesInput, SplitPdfInput } from '@kibo/pdf/contract';
 import type { Settings, SettingsPatch } from '@kibo/settings';
 import { type TaskEvent, taskEventSchema } from '@kibo/tasks';
 import { z } from 'zod';
@@ -52,6 +52,8 @@ export type DesktopApi = {
 		merge: (input: MergePdfsInput) => Promise<Result<{ taskId: string }>>;
 		/** `path` must come from `files.pickFiles` and `outputDir` from `files.pickFolder`. */
 		split: (input: SplitPdfInput) => Promise<Result<{ taskId: string }>>;
+		/** Every path must come from `files.pickFiles` and `outputDir` from `files.pickFolder`. */
+		toImages: (input: PdfToImagesInput) => Promise<Result<{ taskId: string }>>;
 	};
 	settings: {
 		get: () => Promise<Result<Settings>>;
@@ -122,6 +124,7 @@ export const createDesktopApi = (transport: Transport): DesktopApi => {
 			fromImages: input => call(CHANNELS.pdf.fromImages, input),
 			merge: input => call(CHANNELS.pdf.merge, input),
 			split: input => call(CHANNELS.pdf.split, input),
+			toImages: input => call(CHANNELS.pdf.toImages, input),
 		},
 		settings: {
 			get: () => call(CHANNELS.settings.get, null),

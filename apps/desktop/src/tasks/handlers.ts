@@ -1,6 +1,17 @@
 import { compressImagesTask, IMAGE_COMPRESS_KIND } from '@kibo/image';
 import { convertToPdfTask, OFFICE_CONVERT_KIND } from '@kibo/office';
-import { compressPdfsTask, mergePdfsTask, PDF_COMPRESS_KIND, PDF_FROM_IMAGES_KIND, PDF_MERGE_KIND, PDF_SPLIT_KIND, pdfFromImagesTask, splitPdfTask } from '@kibo/pdf';
+import {
+	compressPdfsTask,
+	mergePdfsTask,
+	PDF_COMPRESS_KIND,
+	PDF_FROM_IMAGES_KIND,
+	PDF_MERGE_KIND,
+	PDF_SPLIT_KIND,
+	PDF_TO_IMAGES_KIND,
+	pdfFromImagesTask,
+	pdfToImagesTask,
+	splitPdfTask,
+} from '@kibo/pdf';
 import type { TaskHandler } from '@kibo/tasks';
 
 /**
@@ -14,4 +25,5 @@ export const handlers: Record<string, TaskHandler> = {
 	[PDF_FROM_IMAGES_KIND]: pdfFromImagesTask,
 	[PDF_MERGE_KIND]: mergePdfsTask,
 	[PDF_SPLIT_KIND]: splitPdfTask,
+	[PDF_TO_IMAGES_KIND]: pdfToImagesTask,
 };

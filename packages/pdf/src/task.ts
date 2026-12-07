@@ -2,10 +2,21 @@ import { fail, type Issue, parseWith } from '@kibo/core';
 import { describeOutput, outputPath } from '@kibo/files';
 import type { OutputFile, TaskHandler } from '@kibo/tasks';
 import { compressPdf } from './compress';
-import { COMPRESSED_SUFFIX, compressPdfsInputSchema, MERGED_SUFFIX, mergePdfsInputSchema, pdfFromImagesInputSchema, SPLIT_SUFFIX, splitPdfInputSchema } from './contract';
+import {
+	COMPRESSED_SUFFIX,
+	compressPdfsInputSchema,
+	MERGED_SUFFIX,
+	mergePdfsInputSchema,
+	PAGE_IMAGE_DPI,
+	pdfFromImagesInputSchema,
+	pdfToImagesInputSchema,
+	SPLIT_SUFFIX,
+	splitPdfInputSchema,
+} from './contract';
 import { pdfFromImages } from './from-images';
 import { mergePdfs } from './merge';
 import { type SplitPart, splitPdf } from './split';
+import { pdfToImages } from './to-images';
 
 /**
  * Merges the chosen pages, in order, into one file saved next to the PDF of the first page (or in the chosen folder)
@@ -85,5 +96,35 @@ export const compressPdfsTask: TaskHandler = async (rawInput, report) => {
 	}
 
 	if (outputs.length === 0 && issues.some(issue => issue.key !== NOT_SMALLER_KEY)) return { error: { code: 'internal', issues }, ok: false };
+	return { ok: true, value: { issues, outputs } };
+};
+
+/**
+ * Saves each page of the PDFs as an image, `<name>-page-1.jpg`..., next to its PDF (or in the chosen folder). Never
+ * overwrites an existing file. A PDF that fails is reported and the rest keep going; the task fails only when nothing
+ * was saved.
+ */
+export const pdfToImagesTask: TaskHandler = async (rawInput, report) => {
+	const parsed = parseWith(pdfToImagesInputSchema, rawInput);
+	if (!parsed.ok) return parsed;
+	const { format, outputDir, paths, resolution } = parsed.value;
+
+	const outputs: OutputFile[] = [];
+	const issues: Issue[] = [];
+	for (const input of paths) {
+		report({ file: input, state: 'working', step: null });
+		const result = await pdfToImages({
+			dpi: PAGE_IMAGE_DPI[resolution],
+			format,
+			input,
+			onPage: (done, total) => report({ file: input, state: 'working', step: { done, total } }),
+			outputFor: page => outputPath({ extension: `.${format}`, input, outputDir: outputDir ?? undefined, suffix: `-page-${page}` }),
+		});
+		if (result.ok) for (const output of result.value.outputs) outputs.push(await describeOutput([input], output));
+		else issues.push(...result.error.issues);
+		report({ file: input, state: result.ok ? 'done' : 'failed', step: null });
+	}
+
+	if (outputs.length === 0 && issues.length > 0) return { error: { code: 'internal', issues }, ok: false };
 	return { ok: true, value: { issues, outputs } };
 };
