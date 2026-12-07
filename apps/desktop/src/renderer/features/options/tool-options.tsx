@@ -46,7 +46,10 @@ export const ToolOptions = ({ tool }: { tool: OptionsTool }) => {
 
 	// A tool chosen further down brings its options into view.
 	const section = useRef<HTMLElement>(null);
-	useEffect(() => section.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), []);
+	useEffect(() => {
+		// In braces: it returns a promise, which React would take for the cleanup and crash on.
+		section.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+	}, []);
 
 	const run = () => {
 		const paths = files.map(file => file.path);
