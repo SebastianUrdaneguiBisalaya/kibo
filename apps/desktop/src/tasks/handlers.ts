@@ -1,4 +1,4 @@
-import { compressImagesTask, IMAGE_COMPRESS_KIND } from '@kibo/image';
+import { compressImagesTask, convertImagesTask, IMAGE_COMPRESS_KIND, IMAGE_CONVERT_KIND } from '@kibo/image';
 import { convertToPdfTask, OFFICE_CONVERT_KIND } from '@kibo/office';
 import {
 	compressPdfsTask,
@@ -22,6 +22,7 @@ import type { TaskHandler } from '@kibo/tasks';
  */
 export const handlers: Record<string, TaskHandler> = {
 	[IMAGE_COMPRESS_KIND]: compressImagesTask,
+	[IMAGE_CONVERT_KIND]: convertImagesTask,
 	[OFFICE_CONVERT_KIND]: convertToPdfTask,
 	[PDF_COMPRESS_KIND]: compressPdfsTask,
 	[PDF_FROM_IMAGES_KIND]: pdfFromImagesTask,

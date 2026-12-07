@@ -1,6 +1,6 @@
 import { acceptsFiles, type FileRule } from '@kibo/core';
 import type { MessageKey } from '@kibo/i18n';
-import { IMAGE_EXTENSIONS } from '@kibo/image/contract';
+import { CONVERTIBLE_EXTENSIONS, IMAGE_EXTENSIONS } from '@kibo/image/contract';
 import { OFFICE_EXTENSIONS } from '@kibo/office/contract';
 import { PDF_IMAGE_EXTENSIONS } from '@kibo/pdf/contract';
 
@@ -10,7 +10,7 @@ export const TOOL_GROUPS = ['documents', 'images', 'pdf'] as const;
 export type Tool = FileRule & {
 	group: (typeof TOOL_GROUPS)[number];
 	description: MessageKey;
-	id: 'word' | 'powerpoint' | 'compressImages' | 'imagesToPdf' | 'compressPdf' | 'pdfToImages' | 'merge' | 'organize' | 'split';
+	id: 'word' | 'powerpoint' | 'compressImages' | 'convertImages' | 'imagesToPdf' | 'compressPdf' | 'pdfToImages' | 'merge' | 'organize' | 'split';
 	name: MessageKey;
 	/** The short "from → to" shown on its tile. */
 	route: string;
@@ -29,6 +29,7 @@ export const TOOLS: readonly Tool[] = [
 		route: 'PPT → PDF',
 	},
 	{ description: 'tools.compressImagesHint', extensions: IMAGE_EXTENSIONS, group: 'images', id: 'compressImages', name: 'tools.compressImages', route: 'IMG → −KB' },
+	{ description: 'tools.convertImagesHint', extensions: CONVERTIBLE_EXTENSIONS, group: 'images', id: 'convertImages', name: 'tools.convertImages', route: 'IMG → IMG' },
 	{ description: 'tools.imagesToPdfHint', extensions: PDF_IMAGE_EXTENSIONS, group: 'images', id: 'imagesToPdf', name: 'tools.imagesToPdf', route: 'IMG → PDF' },
 	{ description: 'tools.compressPdfHint', extensions: PDF, group: 'pdf', id: 'compressPdf', name: 'tools.compressPdf', route: 'PDF → −KB' },
 	{ description: 'tools.pdfToImagesHint', extensions: PDF, group: 'pdf', id: 'pdfToImages', name: 'tools.pdfToImages', route: 'PDF → IMG' },

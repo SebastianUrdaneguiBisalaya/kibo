@@ -1,6 +1,12 @@
 import { DEFAULT_LOCALE, type Locale } from './index';
 
 const en = {
+	'options.apply': 'Convert',
+	'options.format.original': 'Same',
+	'options.maxSide': 'Longest side (px)',
+	'options.maxSideKeep': 'Keep size',
+	'tools.convertImages': 'Convert and resize',
+	'tools.convertImagesHint': 'PNG JPG WebP AVIF',
 	'organize.delete': 'Delete page {page}',
 	'organize.extract': 'Extract selected ({count})',
 	'organize.hint': 'Turn, delete or drag the pages. Select some to extract them.',
@@ -159,6 +165,12 @@ const en = {
 export type MessageKey = keyof typeof en;
 
 const es: Record<MessageKey, string> = {
+	'options.apply': 'Convertir',
+	'options.format.original': 'Igual',
+	'options.maxSide': 'Lado más largo (px)',
+	'options.maxSideKeep': 'Sin cambiar',
+	'tools.convertImages': 'Convertir y redimensionar',
+	'tools.convertImagesHint': 'PNG JPG WebP AVIF',
 	'organize.delete': 'Eliminar la página {page}',
 	'organize.extract': 'Extraer seleccionadas ({count})',
 	'organize.hint': 'Gira, elimina o arrastra las páginas. Selecciona algunas para extraerlas.',
