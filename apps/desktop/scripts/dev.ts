@@ -13,6 +13,7 @@ const { code } = await runDev({
 	watchers: [
 		['bun', 'run', 'build:main', '--watch'],
 		['bun', 'run', 'build:preload', '--watch'],
+		['bun', 'run', 'build:worker', '--watch'],
 		['bun', 'run', 'build:renderer', '--watch'],
 	],
 	app: ['bunx', 'electron', '.'],

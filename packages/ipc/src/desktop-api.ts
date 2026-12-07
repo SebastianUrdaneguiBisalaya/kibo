@@ -1,4 +1,5 @@
 import { type AppUpdateStatus, appUpdateStatusSchema, fail, type JsonValue, parseResult, type Result } from '@kibo/core';
+import { type TaskEvent, taskEventSchema } from '@kibo/tasks';
 import { z } from 'zod';
 import { type AppInfo, CHANNELS, type ChannelSpec, PUSH_CHANNELS } from './contract';
 
@@ -6,6 +7,16 @@ import { type AppInfo, CHANNELS, type ChannelSpec, PUSH_CHANNELS } from './contr
 export type DesktopApi = {
 	app: {
 		info: () => Promise<Result<AppInfo>>;
+	};
+	files: {
+		/** Native file dialog; `paths` is empty when the user cancels. */
+		pickFiles: (options: { extensions: string[]; multiple: boolean }) => Promise<Result<{ paths: string[] }>>;
+		pickFolder: () => Promise<Result<{ path: string | null }>>;
+	};
+	tasks: {
+		cancel: (taskId: string) => Promise<Result<boolean>>;
+		/** Calls `listener` on every task event (progress and end); returns a function that stops listening. */
+		onEvent: (listener: (event: TaskEvent) => void) => () => void;
 	};
 	updates: {
 		check: () => Promise<Result<AppUpdateStatus>>;
@@ -34,6 +45,18 @@ export const createDesktopApi = (transport: Transport): DesktopApi => {
 
 	return {
 		app: { info: () => call(CHANNELS.app.info, null) },
+		files: {
+			pickFiles: options => call(CHANNELS.files.pickFiles, options),
+			pickFolder: () => call(CHANNELS.files.pickFolder, null),
+		},
+		tasks: {
+			cancel: taskId => call(CHANNELS.tasks.cancel, { taskId }),
+			onEvent: listener =>
+				transport.subscribe(PUSH_CHANNELS.tasks.event, data => {
+					const parsed = taskEventSchema.safeParse(data);
+					if (parsed.success) listener(parsed.data);
+				}),
+		},
 		updates: {
 			check: () => call(CHANNELS.updates.check, null),
 			install: () => call(CHANNELS.updates.install, null),

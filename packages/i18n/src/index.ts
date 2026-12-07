@@ -9,3 +9,5 @@ export const resolveLocale = (tag: string): Locale => {
 	const language = tag.toLowerCase().split('-')[0] ?? '';
 	return isLocale(language) ? language : DEFAULT_LOCALE;
 };
+
+export { type MessageKey, translate } from './messages';

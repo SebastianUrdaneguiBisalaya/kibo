@@ -51,6 +51,8 @@ apps/
 packages/
   core/        Shared types, zod schemas, `Result`/`DomainError` and update helpers used by every other package
   ipc/         IPC contract (channels, zod schemas), validated handler registration and the preload API factory
+  files/       Output paths (suffix, never overwrites) and the allowed-paths guard
+  tasks/       Task runner (queue, progress, cancel) and the worker side that runs inside a `utilityProcess`
   i18n/        English and Spanish translations and locale helpers; the only place with i18n logic
   ui/          shadcn/ui components, theme and styles; the only place components live
   image/       Image compression (PNG, JPG, WebP, ...)
@@ -90,7 +92,8 @@ packages/
 - Load only `app://kibo` (`src/app-protocol.ts`), which serves `dist/renderer` and sets the Content-Security-Policy (`src/csp.ts`) on every response. Never load a localhost server. Send every other URL to `shell.openExternal` through `setWindowOpenHandler` and `will-navigate`.
 - Deny permission requests by default (`setPermissionRequestHandler`, `setPermissionCheckHandler`).
 - Set a strict Content-Security-Policy. Never load remote scripts and never use `eval` or `new Function`.
-- Let the user pick files and folders with the native dialogs; never accept arbitrary paths from the renderer without validating them.
+- Let the user pick files and folders with the native dialogs; never accept arbitrary paths from the renderer without validating them. Only paths returned by a dialog (`@kibo/files` `AllowedPaths`) may be read or used as an output folder.
+- Never load file contents into the renderer or send them over IPC: the renderer handles paths and progress only. Tasks run in a `utilityProcess` (`@kibo/tasks`) that reads and writes files on disk, streaming whenever the library allows it. Each tool registers its handler in `apps/desktop/src/tasks/handlers.ts` and starts it from its own IPC channel with `tasks.start`.
 - Enable Electron Fuses in release builds: `RunAsNode` and `EnableNodeOptionsEnvironmentVariable` off, `OnlyLoadAppFromAsar` on. `bun run --filter @kibo/desktop verify:fuses` checks the packaged app.
 - Use native notifications (`Notification`) to tell the user a task finished (compressed, saved). No tray or menu bar.
 - Keep Electron on a supported major version.
