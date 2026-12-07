@@ -1,3 +1,5 @@
+import { toast } from '@kibo/ui/components/toast';
+import { useTranslate } from '../../shared/hooks/use-translate';
 import { useFiles } from '../../shared/stores/files-store';
 import { dialogExtensions, isSupported, TOOLS, type Tool } from './tools';
 
@@ -5,11 +7,17 @@ import { dialogExtensions, isSupported, TOOLS, type Tool } from './tools';
 export const useAddFiles = () => {
 	const add = useFiles(state => state.add);
 	const report = useFiles(state => state.report);
+	const t = useTranslate();
 
 	const addSupported = async (paths: string[]) => {
 		const supported = paths.filter(isSupported);
 		report(supported.length < paths.length ? { detail: 'No tool works with these files', field: null, key: 'file.unsupported', params: {} } : null);
-		await add(supported);
+		if (supported.length === 0) return;
+		const id = toast.add({ title: t('files.adding'), type: 'loading' });
+		const count = await add(supported);
+		// Nothing new, or a failure the screen already explains.
+		if (count === 0) toast.close(id);
+		else toast.update(id, { timeout: 3000, title: t('files.added', { count }), type: 'success' });
 	};
 
 	return {

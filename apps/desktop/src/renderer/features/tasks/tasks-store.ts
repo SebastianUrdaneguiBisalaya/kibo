@@ -1,5 +1,6 @@
 import type { MessageKey } from '@kibo/i18n';
 import { applyTaskEvent, EMPTY_TASK, type TaskView } from '@kibo/tasks';
+import { toast } from '@kibo/ui/components/toast';
 import { create } from 'zustand';
 
 export type TaskDetails = {
@@ -30,15 +31,22 @@ const NEW_TASK: Task = { ...EMPTY_TASK, details: null };
 
 /** The tasks started in this window. */
 export const useTasks = create<TasksState>()((set, get) => ({
-	add: (id, details) => set(state => ({ tasks: { ...state.tasks, [id]: { ...(state.tasks[id] ?? NEW_TASK), details } } })),
+	add: (id, details) => {
+		set(state => ({ tasks: { ...state.tasks, [id]: { ...(state.tasks[id] ?? NEW_TASK), details } } }));
+		// It stays until the user closes it or is done with its results.
+		toast.add({ data: { taskId: id }, id, timeout: 0 });
+	},
 	cancel: async id => {
 		await window.desktop.tasks.cancel(id);
 	},
-	dismiss: id =>
+	dismiss: id => {
+		if (get().tasks[id] === undefined) return;
 		set(state => {
 			const { [id]: _dismissed, ...tasks } = state.tasks;
 			return { tasks, viewing: state.viewing === id ? null : state.viewing };
-		}),
+		});
+		toast.close(id);
+	},
 	listen: () =>
 		window.desktop.tasks.onEvent(event => {
 			// A cancelled task has nothing left to show.

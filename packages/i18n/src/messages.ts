@@ -1,6 +1,8 @@
 import { DEFAULT_LOCALE, type Locale } from './index';
 
 const en = {
+	'files.added': 'Files added: {count}',
+	'files.adding': 'Adding files…',
 	'shell.windowTitle': 'Kibo - Your files, your freedom',
 	'libreoffice.remove': 'Remove',
 	'libreoffice.system': 'Using the one on your computer',
@@ -127,6 +129,8 @@ const en = {
 export type MessageKey = keyof typeof en;
 
 const es: Record<MessageKey, string> = {
+	'files.added': 'Archivos añadidos: {count}',
+	'files.adding': 'Añadiendo archivos…',
 	'shell.windowTitle': 'Kibo - Tus archivos, tu libertad',
 	'libreoffice.remove': 'Eliminar',
 	'libreoffice.system': 'Usando el de tu equipo',
