@@ -8,7 +8,7 @@ export const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
 /** What the background updater (electron-updater) reports while it checks and downloads. */
 export type DownloaderEvent = { type: 'available'; version: string } | { type: 'notAvailable' } | { type: 'downloaded'; version: string } | { type: 'error'; error: Error };
 
-/** An updater that downloads in the background and installs on quit (Windows, Linux AppImage). */
+/** An updater that downloads in the background and installs on quit (Windows). */
 export type Downloader = {
 	/** Checks for a newer release; when there is one, the download starts and reports through `subscribe`. */
 	check: () => Promise<void>;
@@ -19,7 +19,7 @@ export type Downloader = {
 
 /**
  * How this build updates: by downloading in the background, by pointing at the newest release to download by hand
- * (macOS without a Developer ID, Linux packages), or not at all (development runs).
+ * (macOS without a Developer ID), or not at all (development runs).
  */
 export type UpdateStrategy = { downloader: Downloader; kind: 'download' } | { kind: 'notify'; latestRelease: () => Promise<LatestRelease | null> } | { kind: 'unsupported' };
 

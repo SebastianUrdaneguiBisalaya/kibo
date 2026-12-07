@@ -99,15 +99,15 @@ packages/
 - Enable Electron Fuses in release builds: `RunAsNode` and `EnableNodeOptionsEnvironmentVariable` off, `OnlyLoadAppFromAsar` on. `bun run --filter @kibo/desktop verify:fuses` checks the packaged app.
 - Use native notifications (`Notification`) to tell the user a task finished (compressed, saved). No tray or menu bar.
 - Keep Electron on a supported major version.
-- Never leave a process running. Closing the app (Cmd+Q, window close on Windows/Linux) or stopping `bun run dev:desktop` (Ctrl+C, `kill`, closing the terminal) must stop Electron and every watcher; `main.ts` quits on `SIGINT`/`SIGTERM`/`SIGHUP` and `scripts/dev-runner.ts` stops the watchers. If you launch Electron yourself to check something, stop it afterwards and confirm with `pgrep` that nothing is left.
+- Never leave a process running. Closing the app (Cmd+Q, window close on Windows) or stopping `bun run dev:desktop` (Ctrl+C, `kill`, closing the terminal) must stop Electron and every watcher; `main.ts` quits on `SIGINT`/`SIGTERM`/`SIGHUP` and `scripts/dev-runner.ts` stops the watchers. If you launch Electron yourself to check something, stop it afterwards and confirm with `pgrep` that nothing is left.
 
 ## Release
 
-- Releases are built by `.github/workflows/release.yml` when a `v*` tag matching `apps/desktop/package.json` is pushed. It packages macOS, Windows and Linux and creates a draft GitHub Release.
+- Releases are built by `.github/workflows/release.yml` when a `v*` tag matching `apps/desktop/package.json` is pushed. It packages macOS and Windows (the only supported systems; there are no Linux builds) and creates a draft GitHub Release.
 - Native modules (`sharp`) are `external` in the worker bundle (`build:worker`), listed in `apps/desktop` `dependencies` and unpacked from the asar (`build.asarUnpack`). A package that loads files at run time (`svgo` requires JSON data files) is `external` and a dependency too, without unpacking. The macOS release installs both architectures' binaries (`--os=darwin --cpu=*`). Any new native module needs the same three steps.
 - Keep tool packages light at their edges: IPC schemas and constants live in a `contract` entry point (`@kibo/image/contract`) that `@kibo/ipc` and the main process import, and only the worker imports the package root with the heavy libraries.
 - Builds are ad-hoc signed only (`mac.identity: "-"`): there is no Apple Developer or Play Store account. Do not add notarization or signing certificates.
-- Updates (`apps/desktop/src/updates`): Windows and the Linux AppImage download in the background with `electron-updater`. On macOS (ad-hoc signed) and Linux packages the app only checks the latest GitHub Release; the user confirms and downloads it by hand. Icons live in `apps/desktop/public` (`kibo-icon-mac.icns`, `kibo-icon.ico`, `kibo-icon.png`).
+- Updates (`apps/desktop/src/updates`): Windows downloads in the background with `electron-updater`. On macOS (ad-hoc signed) the app only checks the latest GitHub Release; the user confirms and downloads it by hand. Icons live in `apps/desktop/public` (`kibo-icon-mac.icns`, `kibo-icon.ico`, `kibo-icon.png`).
 
 ## Testing
 

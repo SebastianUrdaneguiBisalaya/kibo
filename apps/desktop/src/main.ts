@@ -106,12 +106,11 @@ const githubFetch: ReleaseFetch = async (url, init) => {
 	return { json: async () => z.json().parse(await response.json()), ok: response.ok, status: response.status };
 };
 
-// Squirrel.Mac only installs updates signed with an Apple Developer ID (Kibo is ad-hoc signed), and among Linux
-// packages only the AppImage can replace itself: those builds point the user at the newest release to download by hand.
-// A development run doesn't update.
+// Squirrel.Mac only installs updates signed with an Apple Developer ID (Kibo is ad-hoc signed), so macOS points the user
+// at the newest release to download by hand. A development run doesn't update.
 const updateStrategy = (): UpdateStrategy => {
 	if (!app.isPackaged) return { kind: 'unsupported' };
-	if (process.platform === 'win32' || (process.platform === 'linux' && process.env.APPIMAGE !== undefined)) return { downloader: electronDownloader(), kind: 'download' };
+	if (process.platform === 'win32') return { downloader: electronDownloader(), kind: 'download' };
 	return { kind: 'notify', latestRelease: () => fetchLatestRelease(githubFetch) };
 };
 
@@ -158,7 +157,7 @@ const createComponents = (): ComponentStore =>
 		root: path.join(app.getPath('userData'), 'components'),
 	});
 
-const platform = (): 'darwin' | 'linux' | 'win32' => (process.platform === 'darwin' || process.platform === 'win32' ? process.platform : 'linux');
+const platform = (): 'darwin' | 'win32' => (process.platform === 'win32' ? 'win32' : 'darwin');
 
 // The same data folder in development and in the packaged app.
 app.setPath('userData', path.join(app.getPath('appData'), 'Kibo'));

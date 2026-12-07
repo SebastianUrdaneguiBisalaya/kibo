@@ -9,7 +9,7 @@ import type { TaskRunner } from '@kibo/tasks';
 import { pickFiles, pickFolder } from '../dialogs';
 import type { UpdateService } from '../updates/update-service';
 
-export type AppInfoSource = { name: string; platform: 'darwin' | 'linux' | 'win32'; version: string };
+export type AppInfoSource = { name: string; platform: 'darwin' | 'win32'; version: string };
 
 type Services = { allowedPaths: AllowedPaths; components: ComponentStore; info: AppInfoSource; settings: SettingsStore; tasks: TaskRunner; updates: UpdateService };
 
