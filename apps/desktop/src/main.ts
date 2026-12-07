@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { rmSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import path from 'node:path';
 import { type ComponentStore, createComponentStore } from '@kibo/components';
@@ -6,7 +7,7 @@ import { createAllowedPaths } from '@kibo/files';
 import { resolveLocale, translate } from '@kibo/i18n';
 import { PUSH_CHANNELS } from '@kibo/ipc';
 import { createSettingsStore, type SettingsStore } from '@kibo/settings';
-import { createTaskRunner } from '@kibo/tasks';
+import { createTaskRunner, type TaskWorker } from '@kibo/tasks';
 import { app, BrowserWindow, ipcMain, Menu, net, protocol, session, shell } from 'electron';
 import { autoUpdater } from 'electron-updater';
 import { z } from 'zod';
@@ -14,7 +15,7 @@ import { APP_ORIGIN, appScheme, handleAppProtocol, isTrustedUrl } from './app-pr
 import { openExternalUrl } from './external-links.js';
 import { registerIpc } from './ipc/register-ipc.js';
 import { notify } from './notifications.js';
-import { spawnElectronWorker } from './tasks/electron-worker.js';
+import { createElectronWorkers } from './tasks/electron-worker.js';
 import { fetchLatestRelease, type ReleaseFetch } from './updates/latest-release.js';
 import { createUpdateService, type Downloader, type UpdateService, type UpdateStrategy } from './updates/update-service.js';
 import { loadWindowState, trackWindowState, windowOptions } from './window-state.js';
@@ -27,6 +28,7 @@ protocol.registerSchemesAsPrivileged([appScheme]);
 let mainWindow: BrowserWindow | null = null;
 let updates: UpdateService | null = null;
 let components: ComponentStore | undefined;
+let workers: ReturnType<typeof createElectronWorkers> | undefined;
 
 const appPath = (...segments: string[]): string => path.join(app.getAppPath(), ...segments);
 
@@ -129,7 +131,7 @@ const createUpdates = (): UpdateService =>
 	});
 
 // Each task runs in its own utility process; the rest wait their turn. The window and a notification hear how it ends.
-const createTasks = (settings: SettingsStore) =>
+const createTasks = (settings: SettingsStore, spawn: () => TaskWorker) =>
 	createTaskRunner({
 		maxConcurrent: Math.max(1, availableParallelism() - 1),
 		newId: randomUUID,
@@ -142,7 +144,7 @@ const createTasks = (settings: SettingsStore) =>
 				.then(({ language }) => notify({ body: translate(language, key), onClick: showMainWindow, title: 'Kibo' }))
 				.catch((error: Error) => console.error('Failed to notify', error));
 		},
-		spawn: spawnElectronWorker(appPath('dist', 'task-worker.js')),
+		spawn,
 	});
 
 // Optional components live in the data folder, so deleting it removes them too. `net.fetch` honours the system proxy.
@@ -185,9 +187,21 @@ if (!app.requestSingleInstanceLock()) {
 		updates = createUpdates();
 		components = createComponents();
 		components.cleanUp().catch((error: Error) => console.error('Failed to clean up components', error));
+		workers = createElectronWorkers(appPath('dist', 'task-worker.js'));
+		// Temporary files of the tasks; whatever a stopped one left is removed on start.
+		const tempDir = path.join(app.getPath('userData'), 'tmp');
+		rmSync(tempDir, { force: true, recursive: true });
 		registerIpc(
 			{ ipc: { handle: (channel, listener) => ipcMain.handle(channel, (event, payload) => listener(event, payload)) }, isTrusted: isTrustedUrl },
-			{ allowedPaths: createAllowedPaths(), components, info: { name: app.getName(), platform: platform(), version: app.getVersion() }, settings, tasks: createTasks(settings), updates }
+			{
+				allowedPaths: createAllowedPaths(),
+				components,
+				info: { name: app.getName(), platform: platform(), version: app.getVersion() },
+				settings,
+				tasks: createTasks(settings, workers.spawn),
+				tempDir,
+				updates,
+			}
 		);
 
 		createMainWindow();
@@ -197,6 +211,7 @@ if (!app.requestSingleInstanceLock()) {
 	app.on('before-quit', () => {
 		updates?.stop();
 		components?.dispose();
+		workers?.killAll();
 	});
 	app.on('window-all-closed', () => {
 		if (process.platform !== 'darwin') app.quit();

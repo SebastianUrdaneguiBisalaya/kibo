@@ -1,0 +1,25 @@
+{
+  "name": "@kibo/office",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Word to PDF for Kibo, with LibreOffice.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./contract": "./src/contract.ts"
+  },
+  "scripts": {
+    "test": "bun test --pass-with-no-tests",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@kibo/core": "workspace:*",
+    "@kibo/files": "workspace:*",
+    "@kibo/tasks": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}
