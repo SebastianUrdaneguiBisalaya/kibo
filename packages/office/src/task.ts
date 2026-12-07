@@ -1,6 +1,6 @@
 import { type Issue, parseWith } from '@kibo/core';
-import { outputPath } from '@kibo/files';
-import type { TaskHandler } from '@kibo/tasks';
+import { describeOutput, outputPath } from '@kibo/files';
+import type { OutputFile, TaskHandler } from '@kibo/tasks';
 import { convertToPdfTaskInputSchema } from './contract';
 import { convertOfficeToPdf, type RunOffice } from './convert';
 
@@ -18,12 +18,12 @@ export const createConvertToPdfTask =
 		if (!parsed.ok) return parsed;
 		const { binary, outputDir, paths, tempDir } = parsed.value;
 
-		const outputs: string[] = [];
+		const outputs: OutputFile[] = [];
 		const issues: Issue[] = [];
 		for (const [index, input] of paths.entries()) {
 			const output = await outputPath({ extension: '.pdf', input, outputDir: outputDir ?? undefined, suffix: '' });
 			const result = await convertOfficeToPdf({ binary, input, output, run, tempDir });
-			if (result.ok) outputs.push(result.value.output);
+			if (result.ok) outputs.push(await describeOutput([input], result.value.output));
 			else issues.push(...result.error.issues);
 			report(index + 1, paths.length);
 		}

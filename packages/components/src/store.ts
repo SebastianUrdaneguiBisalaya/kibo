@@ -89,7 +89,7 @@ export const createComponentStore = ({
 
 	const status = async (id: ComponentId): Promise<ComponentStatus> => {
 		const source = sourceOf(id);
-		const base = { downloadBytes: source?.bytes ?? 0, id, source: null, version: definitions[id].version };
+		const base = { downloadBytes: source?.bytes ?? 0, id, installedBytes: source?.installedBytes ?? null, source: null, version: definitions[id].version };
 		if (installing.has(id)) return { ...base, state: 'installing' };
 		if ((await findSystem(id)) !== null) return { ...base, source: 'system', state: 'installed' };
 		if (source === undefined) return { ...base, state: 'unsupported' };

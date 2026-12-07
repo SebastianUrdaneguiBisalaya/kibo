@@ -23,11 +23,11 @@ describe('runTaskWorker', () => {
 	test('runs the handler of the requested kind and reports its progress and outputs', async () => {
 		const handler: TaskHandler = (_input, report) => {
 			report(1, 1);
-			return Promise.resolve(ok({ issues: [], outputs: ['/out/a.jpg'] }));
+			return Promise.resolve(ok({ issues: [], outputs: [{ inputBytes: 2, inputs: ['/in/a.jpg'], outputBytes: 1, path: '/out/a.jpg' }] }));
 		};
 		expect(await run({ compress: handler }, { input: null, kind: 'compress' })).toEqual([
 			{ done: 1, total: 1, type: 'progress' },
-			{ issues: [], outputs: ['/out/a.jpg'], type: 'done' },
+			{ issues: [], outputs: [{ inputBytes: 2, inputs: ['/in/a.jpg'], outputBytes: 1, path: '/out/a.jpg' }], type: 'done' },
 		]);
 	});
 

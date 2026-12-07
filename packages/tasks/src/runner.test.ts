@@ -51,10 +51,10 @@ describe('createTaskRunner', () => {
 		const { events, runner, workers } = setup(2);
 		const id = runner.start({ input: null, kind: 'a' });
 		workers[0]?.emit({ done: 1, total: 2, type: 'progress' });
-		workers[0]?.emit({ issues: [], outputs: ['/out/a.jpg'], type: 'done' });
+		workers[0]?.emit({ issues: [], outputs: [{ inputBytes: 2, inputs: ['/in/a.jpg'], outputBytes: 1, path: '/out/a.jpg' }], type: 'done' });
 		expect(events).toEqual([
 			{ done: 1, taskId: id, total: 2, type: 'progress' },
-			{ error: null, issues: [], outputs: ['/out/a.jpg'], status: 'done', taskId: id, type: 'finished' },
+			{ error: null, issues: [], outputs: [{ inputBytes: 2, inputs: ['/in/a.jpg'], outputBytes: 1, path: '/out/a.jpg' }], status: 'done', taskId: id, type: 'finished' },
 		]);
 		expect(workers[0]?.killed).toBe(true);
 	});
