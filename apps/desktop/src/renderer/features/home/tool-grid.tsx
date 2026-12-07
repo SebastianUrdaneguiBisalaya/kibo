@@ -30,7 +30,11 @@ export const ToolGrid = ({ onSelect, selected }: ToolGridProps) => {
 						className={`flex h-40 flex-col justify-between border-r border-b px-6 py-5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:text-muted-foreground disabled:opacity-60 ${tool.id === selected ? 'bg-primary text-primary-foreground' : 'enabled:hover:bg-muted'}`}
 						disabled={picked && !fits}
 						key={tool.id}
-						onClick={() => (picked ? onSelect(tool.id) : void pick([tool]))}
+						onClick={() => {
+							// Remembered before asking for files, so it is already chosen when they arrive.
+							onSelect(tool.id);
+							if (!picked) void pick([tool]);
+						}}
 						type='button'
 					>
 						<span className='font-mono text-xs'>{tool.route}</span>
