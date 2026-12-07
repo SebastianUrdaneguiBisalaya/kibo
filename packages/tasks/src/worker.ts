@@ -1,8 +1,8 @@
 import { fail, type JsonValue, type Result } from '@kibo/core';
-import { type TaskOutput, taskRequestSchema, type WorkerMessage } from './messages';
+import { type FileProgress, type TaskOutput, taskRequestSchema, type WorkerMessage } from './messages';
 
 /** One kind of task: reads its input, works on files on disk, reports progress and returns the files it created. */
-export type TaskHandler = (input: JsonValue, report: (done: number, total: number) => void) => Promise<Result<TaskOutput>>;
+export type TaskHandler = (input: JsonValue, report: (progress: FileProgress) => void) => Promise<Result<TaskOutput>>;
 
 /** The worker's side of the channel with the main process (Electron's `process.parentPort` fits it). */
 export type WorkerPort = {
@@ -23,7 +23,7 @@ export const runTaskWorker = ({ handlers, port }: { handlers: Record<string, Tas
 		const result =
 			handler === undefined
 				? fail('internal', 'task.unknownKind', { detail: `No task of kind "${request.data.kind}"` })
-				: await handler(request.data.input, (done, total) => port.postMessage({ done, total, type: 'progress' })).catch(error =>
+				: await handler(request.data.input, progress => port.postMessage({ ...progress, type: 'progress' })).catch(error =>
 						fail('internal', 'system.unexpected', { detail: error instanceof Error ? error.message : String(error) })
 					);
 		port.postMessage(result.ok ? { issues: result.value.issues, outputs: result.value.outputs, type: 'done' } : { error: result.error, type: 'failed' });

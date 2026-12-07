@@ -18,9 +18,8 @@ export const mergePdfsTask: TaskHandler = async (rawInput, report) => {
 	if (first === undefined) return fail('validation', 'pdf.invalidFile', { detail: 'No PDF to merge' });
 
 	const output = await outputPath({ input: first, outputDir: outputDir ?? undefined, suffix: MERGED_SUFFIX });
-	const result = await mergePdfs({ inputs: paths, output });
+	const result = await mergePdfs({ inputs: paths, onInput: (file, state) => report({ file, state, step: null }), output });
 	if (!result.ok) return result;
-	report(1, 1);
 	return { ok: true, value: { issues: [], outputs: [await describeOutput(paths, result.value.output)] } };
 };
 
@@ -37,9 +36,10 @@ export const splitPdfTask: TaskHandler = async (rawInput, report) => {
 	for (const [index, range] of ranges.entries()) {
 		parts.push({ ...range, output: await outputPath({ input, outputDir: outputDir ?? undefined, suffix: `${SPLIT_SUFFIX}-${index + 1}` }) });
 	}
-	const result = await splitPdf({ input, parts });
+	report({ file: input, state: 'working', step: { done: 0, total: parts.length } });
+	const result = await splitPdf({ input, onPart: done => report({ file: input, state: 'working', step: { done, total: parts.length } }), parts });
+	report({ file: input, state: result.ok ? 'done' : 'failed', step: null });
 	if (!result.ok) return result;
-	report(1, 1);
 	return { ok: true, value: { issues: [], outputs: await Promise.all(result.value.outputs.map(output => describeOutput([input], output))) } };
 };
 
@@ -57,12 +57,13 @@ export const compressPdfsTask: TaskHandler = async (rawInput, report) => {
 
 	const outputs: OutputFile[] = [];
 	const issues: Issue[] = [];
-	for (const [index, input] of paths.entries()) {
+	for (const input of paths) {
+		report({ file: input, state: 'working', step: null });
 		const output = await outputPath({ input, outputDir: outputDir ?? undefined, suffix: COMPRESSED_SUFFIX });
-		const result = await compressPdf({ input, output, quality });
+		const result = await compressPdf({ input, onImage: (done, total) => report({ file: input, state: 'working', step: { done, total } }), output, quality });
 		if (result.ok) outputs.push(await describeOutput([input], result.value.output));
 		else issues.push(...result.error.issues);
-		report(index + 1, paths.length);
+		report({ file: input, state: result.ok || result.error.issues.every(issue => issue.key === NOT_SMALLER_KEY) ? 'done' : 'failed', step: null });
 	}
 
 	if (outputs.length === 0 && issues.some(issue => issue.key !== NOT_SMALLER_KEY)) return { error: { code: 'internal', issues }, ok: false };

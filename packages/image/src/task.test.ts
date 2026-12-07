@@ -59,8 +59,8 @@ describe('compressImagesTask', () => {
 		const first = await writeTestImage(path.join(dir, 'a.jpg'));
 		const second = await writeTestImage(path.join(dir, 'b.webp'));
 		const progress: string[] = [];
-		await compressImagesTask({ outputDir: null, paths: [first, second], quality: 60 }, (done, total) => progress.push(`${done}/${total}`));
-		expect(progress).toEqual(['1/2', '2/2']);
+		await compressImagesTask({ outputDir: null, paths: [first, second], quality: 60 }, ({ file, state }) => progress.push(`${path.basename(file)} ${state}`));
+		expect(progress.sort()).toEqual(['a.jpg done', 'a.jpg working', 'b.webp done', 'b.webp working']);
 	});
 
 	test('fails only when nothing was saved and something went wrong', async () => {

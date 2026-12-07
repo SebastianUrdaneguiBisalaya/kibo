@@ -76,7 +76,18 @@ const recompress = async (image: PDFRawStream, { channels, encoding }: { channel
  * not smaller than the original it is not saved and the answer is the `pdf.notSmaller` issue. The library has no
  * streaming mode, so the whole PDF is held in memory. A corrupt or password protected PDF fails with `pdf.invalidFile`.
  */
-export const compressPdf = async ({ input, output, quality }: { input: string; output: string; quality: number }): Promise<Result<CompressedPdf>> => {
+export const compressPdf = async ({
+	input,
+	onImage,
+	output,
+	quality,
+}: {
+	input: string;
+	/** Called after each image that can be recompressed, with how many are done. */
+	onImage?: (done: number, total: number) => void;
+	output: string;
+	quality: number;
+}): Promise<Result<CompressedPdf>> => {
 	let document: PDFDocument;
 	try {
 		document = await PDFDocument.load(await readFile(input));
@@ -85,11 +96,13 @@ export const compressPdf = async ({ input, output, quality }: { input: string; o
 	}
 
 	try {
-		for (const [ref, object] of document.context.enumerateIndirectObjects()) {
-			if (!(object instanceof PDFRawStream)) continue;
-			const kind = imageKind(object.dict);
-			if (kind === null) continue;
+		const images = document.context.enumerateIndirectObjects().flatMap(([ref, object]) => {
+			const kind = object instanceof PDFRawStream ? imageKind(object.dict) : null;
+			return object instanceof PDFRawStream && kind !== null ? [{ kind, object, ref }] : [];
+		});
+		for (const [index, { kind, object, ref }] of images.entries()) {
 			const smaller = await recompress(object, kind, quality);
+			onImage?.(index + 1, images.length);
 			if (smaller === null || smaller.data.length >= object.getContents().length) continue;
 			const dict = object.dict.clone(document.context);
 			dict.set(name('Filter'), name('DCTDecode'));
