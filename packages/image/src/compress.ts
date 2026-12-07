@@ -5,8 +5,9 @@ import sharp from 'sharp';
 
 export const IMAGE_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.webp', '.avif', '.gif'] as const;
 
-// GIF has no quality: a lower one keeps fewer colours (2 to 256).
-const gifColours = (quality: number): number => Math.max(2, Math.round((256 * quality) / 100));
+// GIF has no quality, and the encoder only shrinks the file when the palette drops to 16 or 4 colours (any size from 17
+// to 256 gives the same file), so the quality picks one of those three palettes.
+const gifColours = (quality: number): number => (quality > 80 ? 256 : quality > 40 ? 16 : 4);
 
 export type CompressedImage = { inputBytes: number; output: string; outputBytes: number };
 

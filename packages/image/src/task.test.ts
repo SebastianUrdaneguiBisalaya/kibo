@@ -3,7 +3,7 @@ import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { compressImagesTask } from './task';
-import { writeTestImage } from './test-images';
+import { writeAnimatedGif, writeTestImage } from './test-images';
 
 let dir = '';
 
@@ -27,6 +27,21 @@ describe('compressImagesTask', () => {
 		if (!result.ok) return;
 		expect(result.value.outputs).toEqual([path.join(dir, 'good-compressed.jpg')]);
 		expect(result.value.issues.map(issue => [issue.key, issue.field])).toEqual([['image.processingFailed', broken]]);
+	});
+
+	test('compresses PNG, JPG, WebP, AVIF and GIF files in one task', async () => {
+		const paths = [
+			await writeTestImage(path.join(dir, 'a.png')),
+			await writeTestImage(path.join(dir, 'b.jpg')),
+			await writeTestImage(path.join(dir, 'c.webp')),
+			await writeTestImage(path.join(dir, 'd.avif')),
+			await writeAnimatedGif(path.join(dir, 'e.gif')),
+		];
+		const result = await run(paths);
+		expect(result.ok).toBe(true);
+		if (!result.ok) return;
+		expect(result.value.issues).toEqual([]);
+		expect(result.value.outputs.map(output => path.basename(output)).sort()).toEqual(['a-compressed.png', 'b-compressed.jpg', 'c-compressed.webp', 'd-compressed.avif', 'e-compressed.gif']);
 	});
 
 	test('reports progress for every file', async () => {
