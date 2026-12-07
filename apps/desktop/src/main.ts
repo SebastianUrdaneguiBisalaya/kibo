@@ -13,7 +13,7 @@ import { autoUpdater } from 'electron-updater';
 import { z } from 'zod';
 import { APP_ORIGIN, appScheme, handleAppProtocol, isTrustedUrl } from './app-protocol.js';
 import { openExternalUrl } from './external-links.js';
-import { createFileInfoReader } from './file-info';
+import { createFileReader } from './file-info';
 import { registerIpc } from './ipc/register-ipc.js';
 import { notify } from './notifications.js';
 import { createElectronWorkers } from './tasks/electron-worker.js';
@@ -199,7 +199,7 @@ if (!app.requestSingleInstanceLock()) {
 			{ ipc: { handle: (channel, listener) => ipcMain.handle(channel, (event, payload) => listener(event, payload)) }, isTrusted: isTrustedUrl },
 			{
 				allowedPaths,
-				readFileInfo: createFileInfoReader(appPath('dist', 'info-worker.js')),
+				fileReader: createFileReader(appPath('dist', 'info-worker.js')),
 				showInFolder: file => shell.showItemInFolder(file),
 				components,
 				info: { name: app.getName(), platform: platform(), version: app.getVersion() },

@@ -15,6 +15,7 @@
       "name": "@kibo/desktop",
       "version": "0.1.0",
       "dependencies": {
+        "@hyzyla/pdfium": "3.0.1",
         "sharp": "0.35.6",
         "svgo": "4.1.0",
       },
@@ -152,6 +153,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@cantoo/pdf-lib": "2.11.1",
+        "@hyzyla/pdfium": "3.0.1",
         "@kibo/core": "workspace:*",
         "@kibo/files": "workspace:*",
         "@kibo/tasks": "workspace:*",
@@ -351,6 +353,8 @@
     "@fontsource-variable/montserrat": ["@fontsource-variable/montserrat@5.3.1", "", {}, "sha512-KlgXE1upHkZ4oVuzjI1RgIvHweICnltgti0Z5UA+Yq9bUuHb/1KL9NSeQlqNWLFNmvyfoeffak00DBmW1XfQRg=="],
 
     "@fontsource-variable/space-grotesk": ["@fontsource-variable/space-grotesk@5.3.1", "", {}, "sha512-GhwnT6YFaclGwj/9pICM7l1TIXxlV1SH4m2hc0dFkkrmonervA/Hl88sMblYVYMFxfDVLaUQ7Hr4xw8lqM4+Dg=="],
+
+    "@hyzyla/pdfium": ["@hyzyla/pdfium@3.0.1", "", {}, "sha512-/SyNGvZh/XVIKRrKtLpAzowo8nLKWXRz3bQ2yJxoHrYsvhkIuW1q2MlmvMqekMtfy7+eAHp5gOHlp2xwGj9niQ=="],
 
     "@img/colour": ["@img/colour@1.1.0", "", {}, "sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ=="],
 

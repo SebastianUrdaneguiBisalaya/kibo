@@ -1,6 +1,6 @@
 import { type ComponentId, type ComponentProgress, type ComponentStatus, componentProgressSchema } from '@kibo/components/contract';
 import { type AppUpdateStatus, appUpdateStatusSchema, fail, type JsonValue, parseResult, type Result } from '@kibo/core';
-import type { FileInfo } from '@kibo/files/contract';
+import type { FileInfo, Thumbnail, ThumbnailsInput } from '@kibo/files/contract';
 import type { CompressImagesInput } from '@kibo/image/contract';
 import type { ConvertToPdfInput } from '@kibo/office/contract';
 import type { CompressPdfsInput, MergePdfsInput, SplitPdfInput } from '@kibo/pdf/contract';
@@ -32,6 +32,8 @@ export type DesktopApi = {
 		pickFiles: (options: { extensions: string[]; multiple: boolean }) => Promise<Result<{ paths: string[] }>>;
 		pickFolder: () => Promise<Result<{ path: string | null }>>;
 		showInFolder: (path: string) => Promise<Result<null>>;
+		/** Up to 20 pages per call; an image is page 1. */
+		thumbnails: (input: ThumbnailsInput) => Promise<Result<{ thumbnails: Thumbnail[] }>>;
 	};
 	image: {
 		/** Every path must come from `files.pickFiles` and `outputDir` from `files.pickFolder`. */
@@ -109,6 +111,7 @@ export const createDesktopApi = (transport: Transport): DesktopApi => {
 			pickFiles: options => call(CHANNELS.files.pickFiles, options),
 			pickFolder: () => call(CHANNELS.files.pickFolder, null),
 			showInFolder: path => call(CHANNELS.files.showInFolder, { path }),
+			thumbnails: input => call(CHANNELS.files.thumbnails, input),
 		},
 		image: { compress: input => call(CHANNELS.image.compress, input) },
 		office: { convert: input => call(CHANNELS.office.convert, input) },
