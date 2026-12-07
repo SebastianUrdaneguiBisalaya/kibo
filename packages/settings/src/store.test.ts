@@ -16,7 +16,7 @@ afterEach(async () => {
 	await rm(root, { force: true, recursive: true });
 });
 
-const store = () => createSettingsStore({ defaultLanguage: 'es', dir });
+const store = () => createSettingsStore({ dir });
 
 const writeSettings = async (content: string) => {
 	await mkdir(dir, { recursive: true });
@@ -30,20 +30,20 @@ const picture = async (name: string, bytes = 8) => {
 };
 
 describe('createSettingsStore: read', () => {
-	test('returns the defaults, in the default language, when the file is missing', async () => {
-		expect(await store().read()).toEqual({ avatar: null, language: 'es', name: '', onboarded: false, theme: 'system' });
+	test('returns the defaults, following the system, when the file is missing', async () => {
+		expect(await store().read()).toEqual({ avatar: null, language: 'system', name: '', onboarded: false, theme: 'system' });
 	});
 
 	test('returns the defaults when the file is corrupt or holds invalid values', async () => {
 		await writeSettings('{ broken');
 		expect((await store().read()).theme).toBe('system');
 		await writeSettings(JSON.stringify({ language: 'fr', theme: 'neon' }));
-		expect(await store().read()).toEqual({ avatar: null, language: 'es', name: '', onboarded: false, theme: 'system' });
+		expect(await store().read()).toEqual({ avatar: null, language: 'system', name: '', onboarded: false, theme: 'system' });
 	});
 
 	test('fills the settings missing from an older file with the defaults', async () => {
 		await writeSettings(JSON.stringify({ name: 'Ana' }));
-		expect(await store().read()).toEqual({ avatar: null, language: 'es', name: 'Ana', onboarded: false, theme: 'system' });
+		expect(await store().read()).toEqual({ avatar: null, language: 'system', name: 'Ana', onboarded: false, theme: 'system' });
 	});
 });
 
@@ -52,7 +52,7 @@ describe('createSettingsStore: update', () => {
 		const settings = store();
 		await settings.update({ name: 'Ana' });
 		const result = await settings.update({ theme: 'dark' });
-		expect(result).toEqual({ ok: true, value: { avatar: null, language: 'es', name: 'Ana', onboarded: false, theme: 'dark' } });
+		expect(result).toEqual({ ok: true, value: { avatar: null, language: 'system', name: 'Ana', onboarded: false, theme: 'dark' } });
 		expect(await store().read()).toMatchObject({ name: 'Ana', theme: 'dark' });
 	});
 

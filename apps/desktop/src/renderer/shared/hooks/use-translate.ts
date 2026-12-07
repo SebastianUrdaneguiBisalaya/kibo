@@ -1,8 +1,8 @@
-import { DEFAULT_LOCALE, type MessageKey, translate } from '@kibo/i18n';
-import { useSettings } from '../stores/settings-store';
+import { type MessageKey, translate } from '@kibo/i18n';
+import { useLocale } from './use-locale';
 
 /** Translates in the user's language. */
 export const useTranslate = () => {
-	const locale = useSettings(state => state.settings?.language ?? DEFAULT_LOCALE);
+	const locale = useLocale();
 	return (key: MessageKey, params?: Record<string, string | number>) => translate(locale, key, params);
 };

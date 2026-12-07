@@ -10,4 +10,11 @@ export const resolveLocale = (tag: string): Locale => {
 	return isLocale(language) ? language : DEFAULT_LOCALE;
 };
 
+/** What the user can choose: a locale, or `system` to follow the computer's language. */
+export const LANGUAGES = ['system', ...LOCALES] as const;
+export type Language = (typeof LANGUAGES)[number];
+
+/** The locale to show: the chosen one, or for `system` the one that matches `systemTag`. */
+export const resolveLanguage = (language: Language, systemTag: string): Locale => (language === 'system' ? resolveLocale(systemTag) : language);
+
 export { type MessageKey, translate, translateIssue } from './messages';
