@@ -41,11 +41,11 @@ const ToastList = () => {
 	});
 };
 
-/** Where every toast appears: above the settings button, and above dialogs. */
+/** Where every toast appears: the bottom right corner, above dialogs. */
 export const AppToaster = () => (
 	<ToastProvider limit={5} toastManager={toast}>
 		<ToastPortal>
-			<ToastViewport className='bottom-20 z-60 sm:right-6'>
+			<ToastViewport className='bottom-6 z-60 sm:right-6'>
 				<ToastList />
 			</ToastViewport>
 		</ToastPortal>
