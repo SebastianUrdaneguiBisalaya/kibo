@@ -141,3 +141,30 @@
 	margin-inline-start: -0.25rem;
 	color: var(--destructive);
 }
+
+/*
+ * The same scrollbar on macOS and Windows. Only the `::-webkit-scrollbar` parts: setting `scrollbar-width` or
+ * `scrollbar-color` would make Chromium ignore them and draw the system's.
+ */
+::-webkit-scrollbar {
+	width: 10px;
+	height: 10px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+	background: transparent;
+}
+
+/* The transparent border leaves air around a thin thumb while keeping it easy to grab. */
+::-webkit-scrollbar-thumb {
+	border: 3px solid transparent;
+	background: var(--input);
+	background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+	border-width: 2px;
+	background: var(--muted-foreground);
+	background-clip: content-box;
+}
