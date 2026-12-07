@@ -1,6 +1,6 @@
 import { componentIdSchema, componentStatusSchema } from '@kibo/components/contract';
 import { appUpdateStatusSchema, type JsonValue } from '@kibo/core';
-import { fileInfoSchema } from '@kibo/files/contract';
+import { fileInfoSchema, thumbnailSchema, thumbnailsInputSchema } from '@kibo/files/contract';
 import { compressImagesInputSchema } from '@kibo/image/contract';
 import { convertToPdfInputSchema } from '@kibo/office/contract';
 import { compressPdfsInputSchema, mergePdfsInputSchema, splitPdfInputSchema } from '@kibo/pdf/contract';
@@ -48,6 +48,8 @@ export const CHANNELS = {
 		pickFolder: channel('files:pick-folder', z.null(), z.object({ path: z.string().nullable() })),
 		/** Opens the folder of a picked or created file in the system file manager, with the file selected. */
 		showInFolder: channel('files:show-in-folder', z.object({ path: z.string() }), z.null()),
+		/** Small pictures of an image or of some PDF pages, for files the user chose or a task created. */
+		thumbnails: channel('files:thumbnails', thumbnailsInputSchema, z.object({ thumbnails: z.array(thumbnailSchema) })),
 	},
 	image: {
 		/** Starts compressing PNG, JPG, WebP, AVIF and GIF files, and optimizes SVG files, picked with the file dialog; progress arrives as task events. */

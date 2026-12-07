@@ -1,7 +1,6 @@
 import type { ComponentStore } from '@kibo/components';
-import { fail, ok, type Result } from '@kibo/core';
+import { fail, ok } from '@kibo/core';
 import { type AllowedPaths, allowDroppedFiles, disallowedPaths } from '@kibo/files';
-import type { FileInfo } from '@kibo/files/contract';
 import { IMAGE_COMPRESS_KIND } from '@kibo/image/contract';
 import { CHANNELS, type HandlerContext, handleRequest } from '@kibo/ipc';
 import { OFFICE_CONVERT_KIND } from '@kibo/office/contract';
@@ -9,6 +8,7 @@ import { PDF_COMPRESS_KIND, PDF_MERGE_KIND, PDF_SPLIT_KIND } from '@kibo/pdf/con
 import type { SettingsStore } from '@kibo/settings';
 import type { TaskRunner } from '@kibo/tasks';
 import { pickFiles, pickFolder } from '../dialogs';
+import type { FileReader } from '../file-info';
 import type { UpdateService } from '../updates/update-service';
 
 export type AppInfoSource = { name: string; platform: 'darwin' | 'win32'; version: string };
@@ -16,7 +16,7 @@ export type AppInfoSource = { name: string; platform: 'darwin' | 'win32'; versio
 type Services = {
 	allowedPaths: AllowedPaths;
 	components: ComponentStore;
-	readFileInfo: (paths: string[]) => Promise<Result<FileInfo[]>>;
+	fileReader: FileReader;
 	showInFolder: (path: string) => void;
 	info: AppInfoSource;
 	settings: SettingsStore;
@@ -26,7 +26,7 @@ type Services = {
 };
 
 /** Connects every IPC channel to its service. Handlers only call into packages and services; no logic lives here. */
-export const registerIpc = (context: HandlerContext, { allowedPaths, components, readFileInfo, showInFolder, info, settings, tasks, tempDir, updates }: Services): void => {
+export const registerIpc = (context: HandlerContext, { allowedPaths, components, fileReader, showInFolder, info, settings, tasks, tempDir, updates }: Services): void => {
 	handleRequest(context, CHANNELS.app.info, () => Promise.resolve(ok(info)));
 	handleRequest(context, CHANNELS.components.status, async ({ id }) => ok(await components.status(id)));
 	handleRequest(context, CHANNELS.components.install, ({ id }) => components.install(id));
@@ -36,8 +36,13 @@ export const registerIpc = (context: HandlerContext, { allowedPaths, components,
 	handleRequest(context, CHANNELS.files.info, async ({ paths }) => {
 		const refused = disallowedPaths(allowedPaths, { files: paths, folder: null });
 		if (refused.length > 0) return fail('validation', 'file.notAllowed', { detail: `Not picked by the user: ${refused.join(', ')}`, field: 'paths' });
-		const result = await readFileInfo(paths);
+		const result = await fileReader.info(paths);
 		return result.ok ? ok({ files: result.value }) : result;
+	});
+	handleRequest(context, CHANNELS.files.thumbnails, async input => {
+		if (!allowedPaths.isAllowedFile(input.path)) return fail('validation', 'file.notAllowed', { detail: `"${input.path}" was not picked or created`, field: 'path' });
+		const result = await fileReader.thumbnails(input);
+		return result.ok ? ok({ thumbnails: result.value }) : result;
 	});
 	handleRequest(context, CHANNELS.files.showInFolder, ({ path }) => {
 		if (!allowedPaths.isAllowedFile(path)) return Promise.resolve(fail('validation', 'file.notAllowed', { detail: `"${path}" was not picked or created`, field: 'path' }));
