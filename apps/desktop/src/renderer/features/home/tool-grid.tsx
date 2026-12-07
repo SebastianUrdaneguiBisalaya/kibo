@@ -1,0 +1,40 @@
+import { acceptsFiles } from '@kibo/core';
+import { useTranslate } from '../../shared/hooks/use-translate';
+import { useFiles } from '../../shared/stores/files-store';
+import { TOOLS } from './tools';
+import { useAddFiles } from './use-add-files';
+
+/**
+ * The tools, in a hairline grid. With no files each one asks for its own kind; with files only the ones that work with
+ * all of them stay enabled, filled in.
+ */
+export const ToolGrid = () => {
+	const files = useFiles(state => state.files);
+	const { pick } = useAddFiles();
+	const t = useTranslate();
+	const paths = files.map(file => file.path);
+
+	return (
+		<div className='grid grid-cols-3 border-t border-l border-t-foreground'>
+			{TOOLS.map(tool => {
+				const picked = paths.length > 0;
+				const fits = picked && acceptsFiles(tool, paths);
+				return (
+					<button
+						className={`flex h-40 flex-col justify-between border-r border-b px-6 py-5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:text-muted-foreground disabled:opacity-60 ${fits ? 'bg-primary text-primary-foreground' : 'enabled:hover:bg-muted'}`}
+						disabled={picked && !fits}
+						key={tool.id}
+						onClick={picked ? undefined : () => void pick([tool])}
+						type='button'
+					>
+						<span className='font-mono text-xs'>{tool.route}</span>
+						<span className='flex flex-col gap-1'>
+							<span className='font-heading text-xl font-medium tracking-tight'>{t(tool.name)}</span>
+							<span className='text-xs opacity-70'>{t(tool.description)}</span>
+						</span>
+					</button>
+				);
+			})}
+		</div>
+	);
+};

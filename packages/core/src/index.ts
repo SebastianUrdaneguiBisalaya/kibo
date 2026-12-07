@@ -1,3 +1,4 @@
+export { acceptsFiles, type FileRule } from './accepts-files';
 export { APP_UPDATE_STATES, type AppUpdateState, type AppUpdateStatus, appUpdateStatusSchema, compareVersions, isNewerVersion } from './app-update';
 export {
 	type DomainError,
