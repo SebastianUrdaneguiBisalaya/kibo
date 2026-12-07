@@ -1,6 +1,7 @@
 import { type ComponentId, type ComponentProgress, type ComponentStatus, componentProgressSchema } from '@kibo/components/contract';
 import { type AppUpdateStatus, appUpdateStatusSchema, fail, type JsonValue, parseResult, type Result } from '@kibo/core';
 import type { CompressImagesInput } from '@kibo/image/contract';
+import type { ConvertToPdfInput } from '@kibo/office/contract';
 import type { CompressPdfsInput, MergePdfsInput, SplitPdfInput } from '@kibo/pdf/contract';
 import type { Settings, SettingsPatch } from '@kibo/settings';
 import { type TaskEvent, taskEventSchema } from '@kibo/tasks';
@@ -29,6 +30,10 @@ export type DesktopApi = {
 	image: {
 		/** Every path must come from `files.pickFiles` and `outputDir` from `files.pickFolder`. */
 		compress: (input: CompressImagesInput) => Promise<Result<{ taskId: string }>>;
+	};
+	office: {
+		/** Every path must come from `files.pickFiles` and `outputDir` from `files.pickFolder`. Answers `office.componentMissing` without LibreOffice. */
+		convert: (input: ConvertToPdfInput) => Promise<Result<{ taskId: string }>>;
 	};
 	pdf: {
 		/** Every path must come from `files.pickFiles` and `outputDir` from `files.pickFolder`. */
@@ -94,6 +99,7 @@ export const createDesktopApi = (transport: Transport): DesktopApi => {
 			pickFolder: () => call(CHANNELS.files.pickFolder, null),
 		},
 		image: { compress: input => call(CHANNELS.image.compress, input) },
+		office: { convert: input => call(CHANNELS.office.convert, input) },
 		pdf: { compress: input => call(CHANNELS.pdf.compress, input), merge: input => call(CHANNELS.pdf.merge, input), split: input => call(CHANNELS.pdf.split, input) },
 		settings: {
 			get: () => call(CHANNELS.settings.get, null),

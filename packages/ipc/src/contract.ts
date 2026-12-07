@@ -1,6 +1,7 @@
 import { componentIdSchema, componentStatusSchema } from '@kibo/components/contract';
 import { appUpdateStatusSchema, type JsonValue } from '@kibo/core';
 import { compressImagesInputSchema } from '@kibo/image/contract';
+import { convertToPdfInputSchema } from '@kibo/office/contract';
 import { compressPdfsInputSchema, mergePdfsInputSchema, splitPdfInputSchema } from '@kibo/pdf/contract';
 import { settingsPatchSchema, settingsSchema } from '@kibo/settings';
 import { z } from 'zod';
@@ -44,6 +45,10 @@ export const CHANNELS = {
 	image: {
 		/** Starts compressing PNG, JPG, WebP, AVIF and GIF files, and optimizes SVG files, picked with the file dialog; progress arrives as task events. */
 		compress: channel('image:compress', compressImagesInputSchema, z.object({ taskId: z.string() })),
+	},
+	office: {
+		/** Starts converting the picked Word documents to PDF; needs the `libreoffice` component. Progress arrives as task events. */
+		convert: channel('office:convert', convertToPdfInputSchema, z.object({ taskId: z.string() })),
 	},
 	pdf: {
 		/** Starts compressing the picked PDFs (their embedded images) one by one; progress arrives as task events. */

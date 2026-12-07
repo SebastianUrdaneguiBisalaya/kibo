@@ -26,6 +26,7 @@
         "@kibo/i18n": "workspace:*",
         "@kibo/image": "workspace:*",
         "@kibo/ipc": "workspace:*",
+        "@kibo/office": "workspace:*",
         "@kibo/pdf": "workspace:*",
         "@kibo/settings": "workspace:*",
         "@kibo/tasks": "workspace:*",
@@ -118,8 +119,22 @@
         "@kibo/components": "workspace:*",
         "@kibo/core": "workspace:*",
         "@kibo/image": "workspace:*",
+        "@kibo/office": "workspace:*",
         "@kibo/pdf": "workspace:*",
         "@kibo/settings": "workspace:*",
+        "@kibo/tasks": "workspace:*",
+        "zod": "catalog:",
+      },
+      "devDependencies": {
+        "typescript": "catalog:",
+      },
+    },
+    "packages/office": {
+      "name": "@kibo/office",
+      "version": "0.1.0",
+      "dependencies": {
+        "@kibo/core": "workspace:*",
+        "@kibo/files": "workspace:*",
         "@kibo/tasks": "workspace:*",
         "zod": "catalog:",
       },
@@ -413,6 +428,8 @@
     "@kibo/image": ["@kibo/image@workspace:packages/image"],
 
     "@kibo/ipc": ["@kibo/ipc@workspace:packages/ipc"],
+
+    "@kibo/office": ["@kibo/office@workspace:packages/office"],
 
     "@kibo/pdf": ["@kibo/pdf@workspace:packages/pdf"],
 

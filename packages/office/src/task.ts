@@ -1,0 +1,35 @@
+import { type Issue, parseWith } from '@kibo/core';
+import { outputPath } from '@kibo/files';
+import type { TaskHandler } from '@kibo/tasks';
+import { convertToPdfTaskInputSchema } from './contract';
+import { convertWordToPdf, type RunOffice } from './convert';
+
+/**
+ * Makes the task handler; `run` replaces how LibreOffice is started, for tests.
+ *
+ * The handler converts several Word documents to PDF, one at a time, saving each next to its original (or in the chosen folder)
+ * with the same name. Never overwrites a file. A document that fails is reported and the rest keep going; the task
+ * fails only when nothing was saved.
+ */
+export const createConvertToPdfTask =
+	(run?: RunOffice): TaskHandler =>
+	async (rawInput, report) => {
+		const parsed = parseWith(convertToPdfTaskInputSchema, rawInput);
+		if (!parsed.ok) return parsed;
+		const { binary, outputDir, paths, tempDir } = parsed.value;
+
+		const outputs: string[] = [];
+		const issues: Issue[] = [];
+		for (const [index, input] of paths.entries()) {
+			const output = await outputPath({ extension: '.pdf', input, outputDir: outputDir ?? undefined, suffix: '' });
+			const result = await convertWordToPdf({ binary, input, output, run, tempDir });
+			if (result.ok) outputs.push(result.value.output);
+			else issues.push(...result.error.issues);
+			report(index + 1, paths.length);
+		}
+
+		if (outputs.length === 0) return { error: { code: 'internal', issues }, ok: false };
+		return { ok: true, value: { issues, outputs } };
+	};
+
+export const convertToPdfTask: TaskHandler = createConvertToPdfTask();

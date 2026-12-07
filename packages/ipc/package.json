@@ -16,6 +16,7 @@
     "@kibo/components": "workspace:*",
     "@kibo/core": "workspace:*",
     "@kibo/image": "workspace:*",
+    "@kibo/office": "workspace:*",
     "@kibo/pdf": "workspace:*",
     "@kibo/settings": "workspace:*",
     "@kibo/tasks": "workspace:*",

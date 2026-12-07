@@ -3,6 +3,7 @@ import { fail, ok } from '@kibo/core';
 import { type AllowedPaths, disallowedPaths } from '@kibo/files';
 import { IMAGE_COMPRESS_KIND } from '@kibo/image/contract';
 import { CHANNELS, type HandlerContext, handleRequest } from '@kibo/ipc';
+import { OFFICE_CONVERT_KIND } from '@kibo/office/contract';
 import { PDF_COMPRESS_KIND, PDF_MERGE_KIND, PDF_SPLIT_KIND } from '@kibo/pdf/contract';
 import type { SettingsStore } from '@kibo/settings';
 import type { TaskRunner } from '@kibo/tasks';
@@ -11,10 +12,10 @@ import type { UpdateService } from '../updates/update-service';
 
 export type AppInfoSource = { name: string; platform: 'darwin' | 'win32'; version: string };
 
-type Services = { allowedPaths: AllowedPaths; components: ComponentStore; info: AppInfoSource; settings: SettingsStore; tasks: TaskRunner; updates: UpdateService };
+type Services = { allowedPaths: AllowedPaths; components: ComponentStore; info: AppInfoSource; settings: SettingsStore; tasks: TaskRunner; tempDir: string; updates: UpdateService };
 
 /** Connects every IPC channel to its service. Handlers only call into packages and services; no logic lives here. */
-export const registerIpc = (context: HandlerContext, { allowedPaths, components, info, settings, tasks, updates }: Services): void => {
+export const registerIpc = (context: HandlerContext, { allowedPaths, components, info, settings, tasks, tempDir, updates }: Services): void => {
 	handleRequest(context, CHANNELS.app.info, () => Promise.resolve(ok(info)));
 	handleRequest(context, CHANNELS.components.status, async ({ id }) => ok(await components.status(id)));
 	handleRequest(context, CHANNELS.components.install, ({ id }) => components.install(id));
@@ -26,6 +27,13 @@ export const registerIpc = (context: HandlerContext, { allowedPaths, components,
 		const refused = disallowedPaths(allowedPaths, { files: input.paths, folder: input.outputDir });
 		if (refused.length > 0) return Promise.resolve(fail('validation', 'file.notAllowed', { detail: `Not picked by the user: ${refused.join(', ')}`, field: 'paths' }));
 		return Promise.resolve(ok({ taskId: tasks.start({ input, kind: IMAGE_COMPRESS_KIND }) }));
+	});
+	handleRequest(context, CHANNELS.office.convert, async input => {
+		const refused = disallowedPaths(allowedPaths, { files: input.paths, folder: input.outputDir });
+		if (refused.length > 0) return fail('validation', 'file.notAllowed', { detail: `Not picked by the user: ${refused.join(', ')}`, field: 'paths' });
+		const binary = await components.binaryPath('libreoffice');
+		if (binary === null) return fail('validation', 'office.componentMissing', { detail: 'LibreOffice is not installed' });
+		return ok({ taskId: tasks.start({ input: { ...input, binary, tempDir }, kind: OFFICE_CONVERT_KIND }) });
 	});
 	handleRequest(context, CHANNELS.pdf.compress, input => {
 		const refused = disallowedPaths(allowedPaths, { files: input.paths, folder: input.outputDir });
