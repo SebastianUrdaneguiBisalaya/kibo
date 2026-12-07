@@ -31,6 +31,7 @@
   },
   "devDependencies": {
     "@electron/fuses": "1.8.0",
+    "@hookform/resolvers": "^7.0.12",
     "@kibo/components": "workspace:*",
     "@kibo/core": "workspace:*",
     "@kibo/files": "workspace:*",
@@ -42,6 +43,7 @@
     "@kibo/settings": "workspace:*",
     "@kibo/tasks": "workspace:*",
     "@kibo/ui": "workspace:*",
+    "@ridemountainpig/svgl-react": "^1.0.20",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
@@ -49,11 +51,15 @@
     "electron": "45.2.1",
     "electron-builder": "26.18.0",
     "electron-updater": "6.8.11",
+    "lucide-react": "^1.88.0",
     "react": "catalog:",
     "react-dom": "catalog:",
+    "react-hook-form": "^7.93.0",
+    "simple-icons": "^16.40.0",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
-    "zod": "catalog:"
+    "zod": "catalog:",
+    "zustand": "^5.1.0"
   },
   "build": {
     "appId": "com.sebastianurdanegui.kibo",

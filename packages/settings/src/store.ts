@@ -1,7 +1,6 @@
 import { copyFile, mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fail, ok, type Result } from '@kibo/core';
-import type { Locale } from '@kibo/i18n';
 import { z } from 'zod';
 import { defaultSettings, type Settings, type SettingsPatch, settingsSchema } from './schema';
 
@@ -21,19 +20,17 @@ export type SettingsStore = {
 };
 
 export type SettingsStoreOptions = {
-	/** Language used until the user chooses one. */
-	defaultLanguage: Locale;
 	/** Folder where the settings file and the profile picture live (the app's data folder). */
 	dir: string;
 };
 
 /** Settings kept in `<dir>/settings.json`, validated with zod. Writes run one at a time and replace the file atomically. */
-export const createSettingsStore = ({ defaultLanguage, dir }: SettingsStoreOptions): SettingsStore => {
+export const createSettingsStore = ({ dir }: SettingsStoreOptions): SettingsStore => {
 	const file = path.join(dir, SETTINGS_FILE);
 	let writes: Promise<unknown> = Promise.resolve();
 
 	const read = async (): Promise<Settings> => {
-		const defaults = defaultSettings(defaultLanguage);
+		const defaults = defaultSettings();
 		try {
 			const saved = z.record(z.string(), z.json()).parse(JSON.parse(await readFile(file, 'utf8')));
 			const parsed = settingsSchema.safeParse({ ...defaults, ...saved });

@@ -1,20 +1,99 @@
 import { DEFAULT_LOCALE, type Locale } from './index';
 
 const en = {
+	'components.busy': 'A download is already in progress.',
+	'components.cancelled': 'The download was cancelled.',
+	'components.checksumMismatch': 'The download is damaged. Try again.',
+	'components.downloadFailed': 'The download failed. Check your connection and try again.',
+	'components.extractFailed': 'The download could not be unpacked.',
+	'components.removeFailed': 'It could not be removed. Close anything that is using it and try again.',
+	'components.unsupported': 'This download is not available for your computer.',
+	'file.notAllowed': 'Pick the file again to give Kibo access to it.',
+	'file.unreadable': 'The file cannot be read. It may be damaged, protected or no longer there.',
+	'image.notSmaller': 'This image is already optimized.',
+	'image.processingFailed': 'The image could not be processed.',
+	'image.unsupportedFormat': 'This image format is not supported.',
 	'notifications.taskDone': 'Your files are ready.',
 	'notifications.taskFailed': 'Something went wrong. Open Kibo to see what happened.',
 	'notifications.taskNoOutput': 'Nothing was saved. Open Kibo to see why.',
+	'office.componentMissing': 'Download LibreOffice to convert documents.',
+	'office.conversionFailed': 'The document could not be converted.',
+	'office.unsupportedFormat': 'This document format is not supported.',
+	'pdf.invalidFile': 'This PDF cannot be read. It may be damaged or password protected.',
+	'pdf.invalidPage': 'Page {page} does not exist: the PDF has {pages} pages.',
+	'pdf.invalidRange': 'Pages {from}-{to} are not valid: the PDF has {pages} pages.',
+	'pdf.notSmaller': 'This PDF is already optimized.',
+	'pdf.processingFailed': 'The PDF could not be processed.',
+	'settings.avatarFormat': 'This picture format is not supported.',
+	'settings.avatarTooLarge': 'The picture is too large.',
+	'shell.greeting': 'What do you want to transform today?',
+	'shell.greetingNamed': 'What do you want to transform today, {name}?',
+	'shell.openSettings': 'Settings',
+	'system.invalidAnswer': 'Something went wrong. Try again.',
+	'system.unexpected': 'Something went wrong. Try again.',
+	'task.invalidRequest': 'The task could not start.',
+	'task.unknownKind': 'The task could not start.',
+	'task.workerCrashed': 'The task stopped unexpectedly. Try again.',
+	'validation.invalid': 'Check the information and try again.',
 } as const;
 
 export type MessageKey = keyof typeof en;
 
 const es: Record<MessageKey, string> = {
+	'components.busy': 'Ya hay una descarga en curso.',
+	'components.cancelled': 'Se canceló la descarga.',
+	'components.checksumMismatch': 'La descarga está dañada. Inténtalo de nuevo.',
+	'components.downloadFailed': 'La descarga falló. Revisa tu conexión e inténtalo de nuevo.',
+	'components.extractFailed': 'No se pudo descomprimir la descarga.',
+	'components.removeFailed': 'No se pudo eliminar. Cierra lo que lo esté usando e inténtalo de nuevo.',
+	'components.unsupported': 'Esta descarga no está disponible para tu computadora.',
+	'file.notAllowed': 'Vuelve a elegir el archivo para que Kibo pueda abrirlo.',
+	'file.unreadable': 'No se puede leer el archivo. Puede estar dañado, protegido o ya no existir.',
+	'image.notSmaller': 'Esta imagen ya está optimizada.',
+	'image.processingFailed': 'No se pudo procesar la imagen.',
+	'image.unsupportedFormat': 'Este formato de imagen no es compatible.',
 	'notifications.taskDone': 'Tus archivos están listos.',
 	'notifications.taskFailed': 'Algo salió mal. Abre Kibo para ver qué pasó.',
 	'notifications.taskNoOutput': 'No se guardó nada. Abre Kibo para ver por qué.',
+	'office.componentMissing': 'Descarga LibreOffice para convertir documentos.',
+	'office.conversionFailed': 'No se pudo convertir el documento.',
+	'office.unsupportedFormat': 'Este formato de documento no es compatible.',
+	'pdf.invalidFile': 'No se puede leer este PDF. Puede estar dañado o protegido con contraseña.',
+	'pdf.invalidPage': 'La página {page} no existe: el PDF tiene {pages} páginas.',
+	'pdf.invalidRange': 'Las páginas {from}-{to} no son válidas: el PDF tiene {pages} páginas.',
+	'pdf.notSmaller': 'Este PDF ya está optimizado.',
+	'pdf.processingFailed': 'No se pudo procesar el PDF.',
+	'settings.avatarFormat': 'Este formato de foto no es compatible.',
+	'settings.avatarTooLarge': 'La foto es demasiado grande.',
+	'shell.greeting': '¿Qué quieres transformar hoy?',
+	'shell.greetingNamed': '¿Qué quieres transformar hoy, {name}?',
+	'shell.openSettings': 'Ajustes',
+	'system.invalidAnswer': 'Algo salió mal. Inténtalo de nuevo.',
+	'system.unexpected': 'Algo salió mal. Inténtalo de nuevo.',
+	'task.invalidRequest': 'No se pudo iniciar la tarea.',
+	'task.unknownKind': 'No se pudo iniciar la tarea.',
+	'task.workerCrashed': 'La tarea se detuvo de forma inesperada. Inténtalo de nuevo.',
+	'validation.invalid': 'Revisa los datos e inténtalo de nuevo.',
 };
 
 const messages: Record<Locale, Record<MessageKey, string>> = { en, es };
 
-/** The text for `key` in `locale`. Only the UI layer (renderer, notifications) translates; backend packages return keys. */
-export const translate = (locale: Locale, key: MessageKey): string => messages[locale][key] ?? messages[DEFAULT_LOCALE][key];
+type Params = Record<string, string | number>;
+
+/**
+ * The text for `key` in `locale`, with each `{name}` replaced by `params.name`. Only the UI layer (renderer,
+ * notifications) translates; backend packages return keys.
+ */
+export const translate = (locale: Locale, key: MessageKey, params: Params = {}): string =>
+	(messages[locale][key] ?? messages[DEFAULT_LOCALE][key]).replace(/\{(\w+)\}/g, (placeholder: string, name: string) => String(params[name] ?? placeholder));
+
+const isMessageKey = (key: string): key is MessageKey => Object.hasOwn(en, key);
+
+/**
+ * The text for an error returned by a service. Rejected input (`validation.<zod code>`) shares one message, and a key
+ * with no translation gets the unexpected error one.
+ */
+export const translateIssue = (locale: Locale, { key, params }: { key: string; params: Params }): string => {
+	if (isMessageKey(key)) return translate(locale, key, params);
+	return translate(locale, key.startsWith('validation.') ? 'validation.invalid' : 'system.unexpected');
+};

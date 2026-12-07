@@ -4,11 +4,11 @@ import { availableParallelism } from 'node:os';
 import path from 'node:path';
 import { type ComponentStore, createComponentStore } from '@kibo/components';
 import { type AllowedPaths, createAllowedPaths } from '@kibo/files';
-import { resolveLocale, translate } from '@kibo/i18n';
+import { resolveLanguage, translate } from '@kibo/i18n';
 import { PUSH_CHANNELS } from '@kibo/ipc';
 import { createSettingsStore, type SettingsStore } from '@kibo/settings';
 import { createTaskRunner, type TaskWorker } from '@kibo/tasks';
-import { app, BrowserWindow, ipcMain, Menu, net, protocol, session, shell } from 'electron';
+import { app, BrowserWindow, ipcMain, Menu, nativeTheme, net, protocol, session, shell } from 'electron';
 import { autoUpdater } from 'electron-updater';
 import { z } from 'zod';
 import { APP_ORIGIN, appScheme, handleAppProtocol, isTrustedUrl } from './app-protocol.js';
@@ -47,7 +47,7 @@ const createMainWindow = (): void => {
 	const state = loadWindowState();
 	const window = new BrowserWindow({
 		...windowOptions(state),
-		backgroundColor: '#ffffff',
+		backgroundColor: nativeTheme.shouldUseDarkColors ? '#111111' : '#ffffff',
 		icon: appPath('public', 'kibo-icon.png'),
 		minHeight: 600,
 		minWidth: 900,
@@ -144,7 +144,7 @@ const createTasks = (settings: SettingsStore, spawn: () => TaskWorker, allowedPa
 			const key = event.status === 'failed' ? 'notifications.taskFailed' : event.outputs.length === 0 ? 'notifications.taskNoOutput' : 'notifications.taskDone';
 			settings
 				.read()
-				.then(({ language }) => notify({ body: translate(language, key), onClick: showMainWindow, title: 'Kibo' }))
+				.then(({ language }) => notify({ body: translate(resolveLanguage(language, app.getLocale()), key), onClick: showMainWindow, title: 'Kibo' }))
 				.catch((error: Error) => console.error('Failed to notify', error));
 		},
 		spawn,
@@ -177,7 +177,7 @@ if (!app.requestSingleInstanceLock()) {
 } else {
 	app.on('second-instance', showMainWindow);
 
-	app.whenReady().then(() => {
+	app.whenReady().then(async () => {
 		// Nothing needs a permission yet (notifications are sent by the main process), so every request is denied.
 		session.defaultSession.setPermissionRequestHandler((_webContents, _permission, callback) => callback(false));
 		session.defaultSession.setPermissionCheckHandler(() => false);
@@ -186,7 +186,17 @@ if (!app.requestSingleInstanceLock()) {
 		if (app.isPackaged && process.platform !== 'darwin') Menu.setApplicationMenu(null);
 		if (!app.isPackaged && process.platform === 'darwin') app.dock?.setIcon(appPath('public', 'kibo-icon.png'));
 
-		const settings = createSettingsStore({ defaultLanguage: resolveLocale(app.getLocale()), dir: app.getPath('userData') });
+		const store = createSettingsStore({ dir: app.getPath('userData') });
+		// The chosen theme drives `prefers-color-scheme`, so the page, the native dialogs and the menus agree.
+		nativeTheme.themeSource = (await store.read()).theme;
+		const settings: SettingsStore = {
+			...store,
+			update: async patch => {
+				const result = await store.update(patch);
+				if (result.ok) nativeTheme.themeSource = result.value.theme;
+				return result;
+			},
+		};
 		updates = createUpdates();
 		components = createComponents();
 		components.cleanUp().catch((error: Error) => console.error('Failed to clean up components', error));
