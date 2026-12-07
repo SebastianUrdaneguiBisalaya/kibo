@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { ProfileBadge } from '../../features/profile/profile-badge';
 import { SettingsDialog } from '../../features/settings/settings-dialog';
-import { TaskQueue } from '../../features/tasks/task-queue';
 import { Brand } from '../components/brand';
 
 /** The layout every screen shares: no sidebar, the profile at the top right, settings at the bottom right, centered content. */
@@ -12,7 +11,6 @@ export const AppShell = ({ children }: { children: ReactNode }) => (
 			<ProfileBadge />
 		</header>
 		<main className='flex-1 pt-10 pb-24'>{children}</main>
-		<TaskQueue />
 		<SettingsDialog />
 	</div>
 );

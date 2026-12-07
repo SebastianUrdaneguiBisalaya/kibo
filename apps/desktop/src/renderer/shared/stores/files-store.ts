@@ -8,8 +8,8 @@ export type PickedFile = FileInfo & {
 };
 
 type FilesState = {
-	/** Describes allowed paths and adds the ones not already in the list. */
-	add: (paths: string[]) => Promise<void>;
+	/** Describes allowed paths and adds the ones not already in the list. Resolves with how many it added. */
+	add: (paths: string[]) => Promise<number>;
 	clear: () => void;
 	files: PickedFile[];
 	/** Why the last files could not be added, or null. */
@@ -24,9 +24,12 @@ const HAS_PREVIEW = /\.(png|jpe?g|webp|avif|gif|svg|pdf)$/i;
 export const useFiles = create<FilesState>()((set, get) => ({
 	add: async paths => {
 		const added = paths.filter(path => !get().files.some(file => file.path === path));
-		if (added.length === 0) return;
+		if (added.length === 0) return 0;
 		const info = await window.desktop.files.info(added);
-		if (!info.ok) return set({ issue: info.error.issues[0] ?? null });
+		if (!info.ok) {
+			set({ issue: info.error.issues[0] ?? null });
+			return 0;
+		}
 		set(state => ({ files: [...state.files, ...info.value.files.filter(file => !state.files.some(known => known.path === file.path)).map(file => ({ ...file, preview: null }))] }));
 		// One at a time: each preview is drawn in its own process.
 		for (const path of added.filter(path => HAS_PREVIEW.test(path))) {
@@ -35,6 +38,7 @@ export const useFiles = create<FilesState>()((set, get) => ({
 			const preview = result.ok ? (result.value.thumbnails[0]?.dataUrl ?? null) : null;
 			set(state => ({ files: state.files.map(file => (file.path === path ? { ...file, preview } : file)) }));
 		}
+		return added.length;
 	},
 	clear: () => set({ files: [], issue: null }),
 	files: [],
