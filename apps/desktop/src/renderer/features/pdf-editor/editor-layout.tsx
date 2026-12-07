@@ -32,14 +32,14 @@ export const EditorLayout = ({ action, children, folder, hint, issue, onBack, ti
 					{t('editor.back')}
 				</Button>
 			</div>
-			{children}
-			{issue !== null && <FieldError>{translateIssue(issue)}</FieldError>}
 			<div className='flex items-center justify-end gap-6'>
 				<OutputFolderField onChange={folder.onChange} value={folder.value} />
 				<Button disabled={action.disabled} onClick={action.run}>
 					{action.label}
 				</Button>
 			</div>
+			{issue !== null && <FieldError>{translateIssue(issue)}</FieldError>}
+			{children}
 		</section>
 	);
 };

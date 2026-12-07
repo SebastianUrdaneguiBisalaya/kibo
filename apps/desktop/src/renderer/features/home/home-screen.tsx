@@ -56,8 +56,9 @@ export const HomeScreen = () => {
 			<DropZone />
 			{issue !== null && <FieldError>{translateIssue(issue)}</FieldError>}
 			{files.length > 0 && <FileList />}
-			<ToolGrid onSelect={setChosen} selected={selected} />
+			{/* Before the tools, so starting needs no scrolling. */}
 			{selected !== null && <ToolOptions key={selected} tool={selected} />}
+			<ToolGrid onSelect={setChosen} selected={selected} />
 		</div>
 	);
 };

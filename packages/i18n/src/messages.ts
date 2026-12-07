@@ -1,6 +1,7 @@
 import { DEFAULT_LOCALE, type Locale } from './index';
 
 const en = {
+	'shell.windowTitle': 'Kibo - Your files, your freedom',
 	'libreoffice.remove': 'Remove',
 	'libreoffice.system': 'Using the one on your computer',
 	'profile.removePhoto': 'Remove picture',
@@ -126,6 +127,7 @@ const en = {
 export type MessageKey = keyof typeof en;
 
 const es: Record<MessageKey, string> = {
+	'shell.windowTitle': 'Kibo - Tus archivos, tu libertad',
 	'libreoffice.remove': 'Eliminar',
 	'libreoffice.system': 'Usando el de tu equipo',
 	'profile.removePhoto': 'Quitar foto',
