@@ -2,7 +2,7 @@ import { fail, ok } from '@kibo/core';
 import { type AllowedPaths, disallowedPaths } from '@kibo/files';
 import { IMAGE_COMPRESS_KIND } from '@kibo/image/contract';
 import { CHANNELS, type HandlerContext, handleRequest } from '@kibo/ipc';
-import { PDF_MERGE_KIND } from '@kibo/pdf/contract';
+import { PDF_MERGE_KIND, PDF_SPLIT_KIND } from '@kibo/pdf/contract';
 import type { SettingsStore } from '@kibo/settings';
 import type { TaskRunner } from '@kibo/tasks';
 import { pickFiles, pickFolder } from '../dialogs';
@@ -26,6 +26,11 @@ export const registerIpc = (context: HandlerContext, { allowedPaths, info, setti
 		const refused = disallowedPaths(allowedPaths, { files: input.paths, folder: input.outputDir });
 		if (refused.length > 0) return Promise.resolve(fail('validation', 'file.notAllowed', { detail: `Not picked by the user: ${refused.join(', ')}`, field: 'paths' }));
 		return Promise.resolve(ok({ taskId: tasks.start({ input, kind: PDF_MERGE_KIND }) }));
+	});
+	handleRequest(context, CHANNELS.pdf.split, input => {
+		const refused = disallowedPaths(allowedPaths, { files: [input.path], folder: input.outputDir });
+		if (refused.length > 0) return Promise.resolve(fail('validation', 'file.notAllowed', { detail: `Not picked by the user: ${refused.join(', ')}`, field: 'path' }));
+		return Promise.resolve(ok({ taskId: tasks.start({ input, kind: PDF_SPLIT_KIND }) }));
 	});
 	handleRequest(context, CHANNELS.settings.get, async () => ok(await settings.read()));
 	handleRequest(context, CHANNELS.settings.getAvatar, async () => ok({ dataUrl: await settings.readAvatar() }));
