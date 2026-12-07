@@ -6,11 +6,16 @@
   "license": "MIT",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./contract": "./src/contract.ts"
   },
   "scripts": {
     "test": "bun test --pass-with-no-tests",
     "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@kibo/core": "workspace:*",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "typescript": "catalog:"

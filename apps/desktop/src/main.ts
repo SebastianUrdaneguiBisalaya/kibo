@@ -3,7 +3,7 @@ import { rmSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import path from 'node:path';
 import { type ComponentStore, createComponentStore } from '@kibo/components';
-import { createAllowedPaths } from '@kibo/files';
+import { type AllowedPaths, createAllowedPaths } from '@kibo/files';
 import { resolveLocale, translate } from '@kibo/i18n';
 import { PUSH_CHANNELS } from '@kibo/ipc';
 import { createSettingsStore, type SettingsStore } from '@kibo/settings';
@@ -13,6 +13,7 @@ import { autoUpdater } from 'electron-updater';
 import { z } from 'zod';
 import { APP_ORIGIN, appScheme, handleAppProtocol, isTrustedUrl } from './app-protocol.js';
 import { openExternalUrl } from './external-links.js';
+import { createFileInfoReader } from './file-info';
 import { registerIpc } from './ipc/register-ipc.js';
 import { notify } from './notifications.js';
 import { createElectronWorkers } from './tasks/electron-worker.js';
@@ -131,13 +132,15 @@ const createUpdates = (): UpdateService =>
 	});
 
 // Each task runs in its own utility process; the rest wait their turn. The window and a notification hear how it ends.
-const createTasks = (settings: SettingsStore, spawn: () => TaskWorker) =>
+const createTasks = (settings: SettingsStore, spawn: () => TaskWorker, allowedPaths: AllowedPaths) =>
 	createTaskRunner({
 		maxConcurrent: Math.max(1, availableParallelism() - 1),
 		newId: randomUUID,
 		onEvent: event => {
 			for (const window of BrowserWindow.getAllWindows()) window.webContents.send(PUSH_CHANNELS.tasks.event, event);
 			if (event.type !== 'finished' || event.status === 'cancelled') return;
+			// What a task created may be asked about and shown, like a file the user picked.
+			for (const output of event.outputs) allowedPaths.allowFile(output.path);
 			const key = event.status === 'failed' ? 'notifications.taskFailed' : event.outputs.length === 0 ? 'notifications.taskNoOutput' : 'notifications.taskDone';
 			settings
 				.read()
@@ -191,14 +194,17 @@ if (!app.requestSingleInstanceLock()) {
 		// Temporary files of the tasks; whatever a stopped one left is removed on start.
 		const tempDir = path.join(app.getPath('userData'), 'tmp');
 		rmSync(tempDir, { force: true, recursive: true });
+		const allowedPaths = createAllowedPaths();
 		registerIpc(
 			{ ipc: { handle: (channel, listener) => ipcMain.handle(channel, (event, payload) => listener(event, payload)) }, isTrusted: isTrustedUrl },
 			{
-				allowedPaths: createAllowedPaths(),
+				allowedPaths,
+				readFileInfo: createFileInfoReader(appPath('dist', 'info-worker.js')),
+				showInFolder: file => shell.showItemInFolder(file),
 				components,
 				info: { name: app.getName(), platform: platform(), version: app.getVersion() },
 				settings,
-				tasks: createTasks(settings, workers.spawn),
+				tasks: createTasks(settings, workers.spawn, allowedPaths),
 				tempDir,
 				updates,
 			}
