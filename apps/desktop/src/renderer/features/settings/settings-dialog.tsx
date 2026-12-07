@@ -4,12 +4,12 @@ import { Button } from '@kibo/ui/components/button';
 import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from '@kibo/ui/components/dialog';
 import { SettingsIcon, XIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { ChoiceField } from '../../shared/components/choice-field';
 import { useTranslate } from '../../shared/hooks/use-translate';
 import { useSettings } from '../../shared/stores/settings-store';
 import { LibreOfficeCard } from '../libreoffice/libreoffice-card';
 import { AvatarPicker } from '../profile/avatar-picker';
 import { NameForm } from '../profile/name-form';
-import { ChoiceField } from './choice-field';
 import { UpdatesSection } from './updates-section';
 
 const Section = ({ children, title }: { children: ReactNode; title: string }) => (

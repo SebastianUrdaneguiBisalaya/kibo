@@ -1,6 +1,14 @@
 import { DEFAULT_LOCALE, type Locale } from './index';
 
 const en = {
+	'options.export': 'Export images',
+	'options.format': 'Format',
+	'options.resolution': 'Resolution',
+	'options.resolution.high': 'High (300 dpi)',
+	'options.resolution.medium': 'Medium (150 dpi)',
+	'options.resolution.screen': 'Screen (96 dpi)',
+	'tools.pdfToImages': 'PDF to images',
+	'tools.pdfToImagesHint': 'JPG or PNG, one per page',
 	'groups.documents': 'Documents',
 	'groups.images': 'Images',
 	'groups.pdf': 'PDF',
@@ -142,6 +150,14 @@ const en = {
 export type MessageKey = keyof typeof en;
 
 const es: Record<MessageKey, string> = {
+	'options.export': 'Exportar imágenes',
+	'options.format': 'Formato',
+	'options.resolution': 'Resolución',
+	'options.resolution.high': 'Alta (300 ppp)',
+	'options.resolution.medium': 'Media (150 ppp)',
+	'options.resolution.screen': 'Pantalla (96 ppp)',
+	'tools.pdfToImages': 'PDF a imágenes',
+	'tools.pdfToImagesHint': 'JPG o PNG, una por página',
 	'groups.documents': 'Documentos',
 	'groups.images': 'Imágenes',
 	'groups.pdf': 'PDF',

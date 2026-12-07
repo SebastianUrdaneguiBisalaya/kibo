@@ -65,3 +65,23 @@ export const pdfFromImagesInputSchema = z.object({
 	paths: z.array(z.string()).min(1),
 });
 export type PdfFromImagesInput = z.output<typeof pdfFromImagesInputSchema>;
+
+/** The kind the main process passes to the task runner for saving pages as images. */
+export const PDF_TO_IMAGES_KIND = 'pdf.toImages';
+
+export const PAGE_IMAGE_FORMATS = ['jpg', 'png'] as const;
+export type PageImageFormat = (typeof PAGE_IMAGE_FORMATS)[number];
+
+/** Pixels per inch for each resolution the user can choose. */
+export const PAGE_IMAGE_DPI = { high: 300, medium: 150, screen: 96 } as const;
+export const PAGE_IMAGE_RESOLUTIONS = ['screen', 'medium', 'high'] as const;
+export type PageImageResolution = (typeof PAGE_IMAGE_RESOLUTIONS)[number];
+
+export const pdfToImagesInputSchema = z.object({
+	format: z.enum(PAGE_IMAGE_FORMATS),
+	/** Folder to save in; null saves the images next to their PDF. */
+	outputDir: z.string().nullable(),
+	paths: z.array(z.string()).min(1),
+	resolution: z.enum(PAGE_IMAGE_RESOLUTIONS),
+});
+export type PdfToImagesInput = z.output<typeof pdfToImagesInputSchema>;

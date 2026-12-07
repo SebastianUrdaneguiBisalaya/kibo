@@ -9,15 +9,23 @@ export {
 	type MergePdfsInput,
 	mergePageSchema,
 	mergePdfsInputSchema,
+	PAGE_IMAGE_DPI,
+	PAGE_IMAGE_FORMATS,
+	PAGE_IMAGE_RESOLUTIONS,
+	type PageImageFormat,
+	type PageImageResolution,
 	type PageRange,
 	PDF_COMPRESS_KIND,
 	PDF_FROM_IMAGES_KIND,
 	PDF_IMAGE_EXTENSIONS,
 	PDF_MERGE_KIND,
 	PDF_SPLIT_KIND,
+	PDF_TO_IMAGES_KIND,
 	type PdfFromImagesInput,
+	type PdfToImagesInput,
 	pageRangeSchema,
 	pdfFromImagesInputSchema,
+	pdfToImagesInputSchema,
 	SPLIT_SUFFIX,
 	type SplitPdfInput,
 	splitPdfInputSchema,
@@ -26,4 +34,5 @@ export { countPdfPages } from './count-pages';
 export { type PdfFromImages, pdfFromImages } from './from-images';
 export { type MergedPdf, mergePdfs } from './merge';
 export { type SplitPart, splitPdf } from './split';
-export { compressPdfsTask, mergePdfsTask, pdfFromImagesTask, splitPdfTask } from './task';
+export { compressPdfsTask, mergePdfsTask, pdfFromImagesTask, pdfToImagesTask, splitPdfTask } from './task';
+export { pdfToImages } from './to-images';
