@@ -1,5 +1,6 @@
 import { type AppUpdateStatus, appUpdateStatusSchema, fail, type JsonValue, parseResult, type Result } from '@kibo/core';
 import type { CompressImagesInput } from '@kibo/image/contract';
+import type { MergePdfsInput } from '@kibo/pdf/contract';
 import type { Settings, SettingsPatch } from '@kibo/settings';
 import { type TaskEvent, taskEventSchema } from '@kibo/tasks';
 import { z } from 'zod';
@@ -18,6 +19,10 @@ export type DesktopApi = {
 	image: {
 		/** Every path must come from `files.pickFiles` and `outputDir` from `files.pickFolder`. */
 		compress: (input: CompressImagesInput) => Promise<Result<{ taskId: string }>>;
+	};
+	pdf: {
+		/** Every path must come from `files.pickFiles` and `outputDir` from `files.pickFolder`. */
+		merge: (input: MergePdfsInput) => Promise<Result<{ taskId: string }>>;
 	};
 	settings: {
 		get: () => Promise<Result<Settings>>;
@@ -64,6 +69,7 @@ export const createDesktopApi = (transport: Transport): DesktopApi => {
 			pickFolder: () => call(CHANNELS.files.pickFolder, null),
 		},
 		image: { compress: input => call(CHANNELS.image.compress, input) },
+		pdf: { merge: input => call(CHANNELS.pdf.merge, input) },
 		settings: {
 			get: () => call(CHANNELS.settings.get, null),
 			getAvatar: () => call(CHANNELS.settings.getAvatar, null),

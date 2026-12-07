@@ -1,5 +1,6 @@
 import { appUpdateStatusSchema, type JsonValue } from '@kibo/core';
 import { compressImagesInputSchema } from '@kibo/image/contract';
+import { mergePdfsInputSchema } from '@kibo/pdf/contract';
 import { settingsPatchSchema, settingsSchema } from '@kibo/settings';
 import { z } from 'zod';
 
@@ -34,6 +35,10 @@ export const CHANNELS = {
 	image: {
 		/** Starts compressing PNG, JPG, WebP, AVIF and GIF files, and optimizes SVG files, picked with the file dialog; progress arrives as task events. */
 		compress: channel('image:compress', compressImagesInputSchema, z.object({ taskId: z.string() })),
+	},
+	pdf: {
+		/** Starts merging the picked PDFs, in the given order, into one; progress arrives as task events. */
+		merge: channel('pdf:merge', mergePdfsInputSchema, z.object({ taskId: z.string() })),
 	},
 	settings: {
 		get: channel('settings:get', z.null(), settingsSchema),

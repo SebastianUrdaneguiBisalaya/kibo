@@ -36,6 +36,7 @@
     "@kibo/i18n": "workspace:*",
     "@kibo/image": "workspace:*",
     "@kibo/ipc": "workspace:*",
+    "@kibo/pdf": "workspace:*",
     "@kibo/settings": "workspace:*",
     "@kibo/tasks": "workspace:*",
     "@kibo/ui": "workspace:*",

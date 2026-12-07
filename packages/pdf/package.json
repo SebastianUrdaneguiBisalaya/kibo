@@ -1,0 +1,26 @@
+{
+  "name": "@kibo/pdf",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PDF tools for Kibo (merge, with @cantoo/pdf-lib).",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./contract": "./src/contract.ts"
+  },
+  "scripts": {
+    "test": "bun test --pass-with-no-tests",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@cantoo/pdf-lib": "2.11.1",
+    "@kibo/core": "workspace:*",
+    "@kibo/files": "workspace:*",
+    "@kibo/tasks": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}
