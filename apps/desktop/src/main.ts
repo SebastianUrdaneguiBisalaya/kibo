@@ -135,7 +135,7 @@ const createTasks = (settings: SettingsStore) =>
 		onEvent: event => {
 			for (const window of BrowserWindow.getAllWindows()) window.webContents.send(PUSH_CHANNELS.tasks.event, event);
 			if (event.type !== 'finished' || event.status === 'cancelled') return;
-			const key = event.status === 'done' ? 'notifications.taskDone' : 'notifications.taskFailed';
+			const key = event.status === 'failed' ? 'notifications.taskFailed' : event.outputs.length === 0 ? 'notifications.taskNoOutput' : 'notifications.taskDone';
 			settings
 				.read()
 				.then(({ language }) => notify({ body: translate(language, key), onClick: showMainWindow, title: 'Kibo' }))

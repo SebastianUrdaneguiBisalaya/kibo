@@ -10,6 +10,8 @@ export const IMAGE_COMPRESS_KIND = 'image.compress';
 
 export const COMPRESSED_SUFFIX = '-compressed';
 
+const NOT_SMALLER_KEY = 'image.notSmaller';
+
 export const compressImagesInputSchema = z.object({
 	/** Folder to save in; null saves each result next to its original. */
 	outputDir: z.string().nullable(),
@@ -20,7 +22,8 @@ export type CompressImagesInput = z.output<typeof compressImagesInputSchema>;
 
 /**
  * Compresses several images, a few at a time, saving each next to its original (or in the chosen folder) with the
- * `-compressed` suffix. A file that fails is reported and the rest keep going; the task fails only when none worked.
+ * `-compressed` suffix. A file that fails, or that does not get smaller, is reported and the rest keep going; the task
+ * fails only when nothing was saved and something went wrong.
  */
 export const compressImagesTask: TaskHandler = async (rawInput, report) => {
 	const parsed = parseWith(compressImagesInputSchema, rawInput);
@@ -38,6 +41,7 @@ export const compressImagesTask: TaskHandler = async (rawInput, report) => {
 		report(++done, paths.length);
 	});
 
-	if (outputs.length === 0) return { error: { code: 'internal', issues }, ok: false };
+	// Files that did not get smaller are only reported; the task fails when nothing was saved and something went wrong.
+	if (outputs.length === 0 && issues.some(issue => issue.key !== NOT_SMALLER_KEY)) return { error: { code: 'internal', issues }, ok: false };
 	return { ok: true, value: { issues, outputs } };
 };
