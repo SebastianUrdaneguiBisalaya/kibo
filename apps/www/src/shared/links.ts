@@ -1,3 +1,4 @@
+export const AUTHOR_URL = 'https://sebastianurdanegui.com';
 export const REPOSITORY_URL = 'https://github.com/SebastianUrdaneguiBisalaya/kibo';
 /** GitHub sends this to the newest published release. */
 const LATEST_DOWNLOAD_URL = `${REPOSITORY_URL}/releases/latest/download`;
