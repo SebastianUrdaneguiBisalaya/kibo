@@ -1,6 +1,8 @@
 import { DEFAULT_LOCALE, type Locale } from './index';
+import { wwwEn, wwwEs } from './www-messages';
 
 const en = {
+	...wwwEn,
 	'password.label': 'Password',
 	'password.mismatch': 'The passwords do not match.',
 	'password.protect': 'Protect',
@@ -192,6 +194,7 @@ const en = {
 export type MessageKey = keyof typeof en;
 
 const es: Record<MessageKey, string> = {
+	...wwwEs,
 	'password.label': 'Contraseña',
 	'password.mismatch': 'Las contraseñas no coinciden.',
 	'password.protect': 'Proteger',
