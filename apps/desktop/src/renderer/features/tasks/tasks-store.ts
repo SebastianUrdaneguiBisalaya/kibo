@@ -53,7 +53,9 @@ export const useTasks = create<TasksState>()((set, get) => ({
 			if (event.type === 'finished' && event.status === 'cancelled') return get().dismiss(event.taskId);
 			set(state => {
 				const task = state.tasks[event.taskId] ?? NEW_TASK;
-				return { tasks: { ...state.tasks, [event.taskId]: { ...task, ...applyTaskEvent(task, event) } } };
+				const tasks = { ...state.tasks, [event.taskId]: { ...task, ...applyTaskEvent(task, event) } };
+				// A task that went well takes the user to its results; a failure is told by its toast.
+				return event.type === 'finished' && event.error === null ? { tasks, viewing: event.taskId } : { tasks };
 			});
 		}),
 	tasks: {},
